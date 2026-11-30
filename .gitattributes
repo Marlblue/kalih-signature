@@ -1,0 +1,5 @@
+# Semua berkas teks disimpan dan di-checkout dengan LF, termasuk di Windows.
+# Tanpa ini core.autocrlf=true mengubah berkas jadi CRLF saat checkout, dan
+# scripts/apps-script/shared.test.ts gagal membaca penutup fungsi di _shared.gs
+# walaupun isinya sama persis dengan yang di CI.
+* text=auto eol=lf

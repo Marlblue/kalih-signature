@@ -1,0 +1,300 @@
+name: Deploy to DomaiNesia
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Dua push yang berdekatan tidak boleh men-deploy bersamaan. Keduanya menulis
+# ~/deploy.tar.gz yang sama dan saling menghapus .next/standalone.incoming milik
+# yang lain, sehingga yang tertinggal di server bisa build mana saja, atau
+# setengah build. Yang kedua menunggu, bukan membatalkan yang pertama: deploy
+# yang dibatalkan di tengah langkah SSH bisa berhenti di antara dua `mv`.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Dipaku, bukan ubuntu-latest. Mulai 19 Oktober 2026 label itu menunjuk
+    # Ubuntu 26, dan jalur yang mengirim bundel ke server produksi sebaiknya
+    # tidak berubah sendiri karena tanggal kalender. Kalau ada yang rusak di
+    # sini ruginya situs mati, bukan sekadar PR merah.
+    #
+    # Yang dipaku cuma image-nya. Node dipaku di setup-node, pnpm dibaca dari
+    # packageManager di package.json,
+    # dan sharp mengirim biner prebuilt per platform (@img/sharp-linux-x64),
+    # bukan dikompilasi di runner, jadi glibc runner tidak ikut terbakar ke
+    # dalam bundel. Sisa paparannya tinggal perkakas sistem seperti tar.
+    #
+    # ci.yml sengaja DIBIARKAN di ubuntu-latest, supaya image barunya datang
+    # duluan di pull request: di sana kegagalannya murah dan tidak menyentuh
+    # produksi.
+    #
+    # Ini menunda, bukan menyelesaikan, karena ubuntu-24.04 akan dipensiunkan
+    # juga. Kembalikan ke ubuntu-latest begitu ci.yml hijau di Ubuntu 26
+    # selama beberapa minggu.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Gerbang yang sama dengan ci.yml, diulang di sini karena ci.yml hanya
+      # berjalan pada pull request. Push langsung ke main sebelumnya men-deploy
+      # tanpa lint, typecheck, maupun tes, dan yang pertama menemukan kerusakannya
+      # adalah pengunjung yang form-nya berhenti menyimpan.
+      - name: Lint
+        run: pnpm run lint
+
+      - name: Type check
+        run: pnpm run typecheck
+
+      - name: Test
+        run: pnpm test
+
+      # Sama dengan langkah audit di ci.yml. Advisory baru bisa terbit kapan saja
+      # setelah PR-nya hijau, jadi diperiksa ulang tepat sebelum build; celah di
+      # paket yang melayani pengunjung menghentikan deploy dan dikabarkan ke grup.
+      - name: Audit dependencies (paket di jalur pengunjung)
+        run: pnpm cek:audit
+
+      # Env dibagi dua, sama seperti nawwaf_friends dan sdbi:
+      #   - NEXT_PUBLIC_* di-inline saat build, jadi diambil dari repository
+      #     Variables (Settings > Secrets and variables > Actions > Variables).
+      #     Isinya memang publik: semuanya ikut terkirim ke browser.
+      #   - Env runtime (URL Apps Script, FORMS_SHARED_SECRET,
+      #     OPS_ALERT_WEBHOOK_URL, SANITY_REVALIDATE_SECRET) diisi di
+      #     Setup Node.js App cPanel dan TIDAK ikut ter-deploy dari sini.
+      # Tidak ada .env.local yang dikirim ke server, jadi tidak ada rahasia yang
+      # tersimpan sebagai berkas teks biasa di hosting bersama.
+      - name: Build
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+          NEXT_PUBLIC_GTM_ID: ${{ vars.NEXT_PUBLIC_GTM_ID }}
+          NEXT_PUBLIC_SANITY_PROJECT_ID: ${{ vars.NEXT_PUBLIC_SANITY_PROJECT_ID }}
+          NEXT_PUBLIC_SANITY_DATASET: ${{ vars.NEXT_PUBLIC_SANITY_DATASET }}
+          NEXT_PUBLIC_SANITY_API_VERSION: ${{ vars.NEXT_PUBLIC_SANITY_API_VERSION }}
+        run: |
+          if [ -z "$NEXT_PUBLIC_SANITY_PROJECT_ID" ]; then
+            echo "::error::Variable NEXT_PUBLIC_SANITY_PROJECT_ID kosong — isi di Settings > Secrets and variables > Actions > Variables."
+            exit 1
+          fi
+          pnpm run build
+
+      # Dibaca di sini, bukan di langkah verifikasi, karena .next/BUILD_ID hanya
+      # ada di runner. Dipakai untuk membuktikan bahwa yang dilayani situs
+      # sesudah restart memang build ini.
+      - name: Catat build ID
+        id: build
+        run: |
+          BUILD_ID=$(cat .next/BUILD_ID)
+          # Berkas yang alamatnya dipakai langkah verifikasi di bawah. Keberadaannya
+          # diperiksa di sini supaya versi Next yang suatu saat berhenti membuatnya
+          # gagal dengan sebab yang terbaca, bukan muncul belakangan sebagai health
+          # check merah setelah deploy yang sebenarnya berhasil.
+          test -f ".next/static/$BUILD_ID/_ssgManifest.js"
+          echo "id=$BUILD_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Package standalone output
+        run: |
+          cp -r public .next/standalone/public
+          mkdir -p .next/standalone/.next/static
+          cp -r .next/static/* .next/standalone/.next/static/
+          # Env runtime dibaca dari Setup Node.js App cPanel, bukan dari berkas.
+          # Kalau ada .env.local (misalnya dari run lokal), jangan sampai ikut.
+          rm -f .next/standalone/.env .next/standalone/.env.local
+          tar -czf deploy.tar.gz -C .next/standalone .
+
+      # Dua action di bawah dipin ke SHA commit, bukan ke tag. Tag git bisa
+      # dipindahkan kapan saja oleh pemilik repo-nya (atau siapa pun yang
+      # mengambil alih akunnya), sementara keduanya menerima SSH_PRIVATE_KEY,
+      # SSH_HOST, dan SSH_PASSPHRASE. Tag yang digeser ke commit lain
+      # berarti kunci server ini diserahkan ke kode yang belum pernah dilihat
+      # siapa pun di sini. Komentar versinya dijaga supaya tetap terbaca saat
+      # menaikkan versi: cari SHA tag barunya, jangan tulis tag-nya.
+      - name: Upload build to server
+        uses: appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345 # v1.0.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: ${{ secrets.SSH_PORT }}
+          username: ${{ secrets.SSH_USERNAME }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          # Kosongkan secret ini kalau key-nya dibuat tanpa passphrase.
+          passphrase: ${{ secrets.SSH_PASSPHRASE }}
+          source: deploy.tar.gz
+          target: "~/"
+
+      - name: Extract and restart app
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: ${{ secrets.SSH_PORT }}
+          username: ${{ secrets.SSH_USERNAME }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          passphrase: ${{ secrets.SSH_PASSPHRASE }}
+          script: |
+            set -e
+            cd ~/kalihcoffee
+
+            # Versi baru dibongkar ke direktori sendiri dulu, baru ditukar.
+            # Sebelumnya .next/standalone dihapus lebih dulu lalu diisi ulang
+            # dari tar, jadi selama beberapa detik app-nya menunjuk ke direktori
+            # yang isinya belum lengkap — dan kalau tar-nya gagal di tengah,
+            # yang tertinggal di server adalah setengah build tanpa jalan
+            # kembali. Dengan pola ini jendelanya tinggal selama dua `mv`.
+            rm -rf .next/standalone.incoming .next/standalone.previous
+            mkdir -p .next/standalone.incoming
+            tar -xzf ~/deploy.tar.gz -C .next/standalone.incoming
+            rm ~/deploy.tar.gz
+
+            # Kalau isinya tidak lengkap, hentikan di sini: versi lama masih
+            # utuh dan tetap melayani pengunjung.
+            test -f .next/standalone.incoming/server.js
+            test -d .next/standalone.incoming/.next/static
+
+            # File statis juga disalin ke docroot domain: LiteSpeed menyajikan berkas yang ada
+            # di sana sendiri dan hanya meneruskan sisanya ke Passenger. Tanpa ini tiap JS/CSS/
+            # gambar (±50 per halaman) dilayani Node, dan batas proses akun cPanel membalas
+            # sebagian dengan 508 saat cache dingin (terbukti di nawwaf_friends: 0 dari 763
+            # permintaan setelah perubahan yang sama). Sebelum restart, supaya HTML baru tidak
+            # merujuk chunk yang belum ada; tanpa hapus, karena tab yang terbuka sebelum deploy
+            # masih meminta chunk lama (yang lebih dari 14 hari dibuang). Docroot dicari dari
+            # .htaccess yang menunjuk ke app ini, bukan ditebak.
+            HT=$(grep -l "PassengerAppRoot \"$HOME/kalihcoffee" ~/public_html/.htaccess ~/*/.htaccess 2>/dev/null | head -1 || true)
+            if [ -n "$HT" ]; then
+              DOCROOT=$(dirname "$HT")
+              mkdir -p "$DOCROOT/_next/static" "$DOCROOT/_img"
+              # Halaman sambutan bawaan DomaiNesia, masih bisa dibuka publik di /default.html.
+              rm -f "$DOCROOT/default.html"
+              cp -a .next/standalone.incoming/.next/static/. "$DOCROOT/_next/static/"
+              cp -a .next/standalone.incoming/public/. "$DOCROOT/"
+              for d in _next _img; do
+                {
+                  echo '# Dipasang deploy.yml kalih-signature. Nama berkas ber-hash / URL membawa ?v=, aman di-cache setahun.'
+                  echo '<IfModule mod_headers.c>'
+                  echo 'Header set Cache-Control "public, max-age=31536000, immutable"'
+                  echo 'Header set X-Content-Type-Options "nosniff"'
+                  echo '</IfModule>'
+                } > "$DOCROOT/$d/.htaccess"
+              done
+              find "$DOCROOT/_next/static" -type f -mtime +14 -delete
+              find "$DOCROOT/_next/static" -type d -empty -delete
+            else
+              echo "::warning::Docroot untuk ~/kalihcoffee tidak ditemukan; file statis tetap dilayani Node."
+            fi
+
+            # Versi sebelumnya disimpan sebagai .previous sampai deploy
+            # berikutnya, jadi rollback cukup menukarnya balik (perintahnya
+            # dicetak oleh langkah health check di bawah kalau situsnya gagal
+            # naik).
+            if [ -d .next/standalone ]; then
+              mv .next/standalone .next/standalone.previous
+            fi
+            mv .next/standalone.incoming .next/standalone
+
+            mkdir -p tmp
+            touch tmp/restart.txt
+
+      # Tanpa langkah ini, deploy yang membuat situsnya mati tetap tercatat
+      # hijau di GitHub — dan yang pertama tahu adalah pengunjung.
+      - name: Verify site responds
+        # Lewat env, bukan interpolasi: secret
+        # yang diinterpolasi langsung ke badan skrip akan diurai shell lebih
+        # dulu, jadi nilai yang memuat tanda kutip atau backtick mengubah
+        # bentuk perintahnya, bukan cuma isinya.
+        env:
+          HEALTHCHECK_URL: ${{ secrets.HEALTHCHECK_URL }}
+          BUILD_ID: ${{ steps.build.outputs.id }}
+        run: |
+          URL="${HEALTHCHECK_URL:-https://kalihcoffee.com/}"
+          ORIGIN=$(echo "$URL" | sed -E 's#^(https?://[^/]+).*#\1#')
+          ROLLBACK="cd ~/kalihcoffee && rm -rf .next/standalone && mv .next/standalone.previous .next/standalone && touch tmp/restart.txt"
+
+          echo "Menunggu $URL membalas HTTP 200..."
+          alive=0
+          for attempt in $(seq 1 12); do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 "$URL" || true)
+            if [ "$code" = "200" ]; then
+              echo "Situs hidup setelah percobaan ke-$attempt."
+              alive=1
+              break
+            fi
+            echo "percobaan $attempt: HTTP $code, ulangi 10 detik lagi"
+            sleep 10
+          done
+
+          if [ "$alive" != "1" ]; then
+            echo "::error::$URL tidak membalas HTTP 200 dalam 2 menit setelah restart."
+            echo "Rollback di server: $ROLLBACK"
+            exit 1
+          fi
+
+          # HTTP 200 saja tidak membuktikan deploy-nya sampai ke pengunjung:
+          # respons HTML dijawab cache proxy DomaiNesia dan tetap berisi versi
+          # lama (lihat README, bagian header yang diubah server). Alamat di bawah
+          # memuat build ID, jadi ia belum pernah ada sebelum deploy ini dan tidak
+          # mungkin dijawab dari cache mana pun. Ini satu-satunya bagian langkah
+          # ini yang benar-benar membedakan deploy yang sampai dari yang tidak.
+          #
+          # Diulang, bukan sekali: proses lama masih menjawab 200 di atas selama Passenger
+          # belum selesai restart, dan memeriksa asetnya tepat saat itu membuat deploy yang
+          # sukses ditandai gagal (19 Okt 2026).
+          ASSET="$ORIGIN/_next/static/$BUILD_ID/_ssgManifest.js"
+          echo "Memastikan yang dilayani build $BUILD_ID..."
+          for attempt in $(seq 1 12); do
+            asset_code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 "$ASSET" || true)
+            [ "$asset_code" = "200" ] && break
+            echo "percobaan $attempt: HTTP $asset_code, ulangi 10 detik lagi"
+            sleep 10
+          done
+          if [ "$asset_code" != "200" ]; then
+            echo "::error::$ASSET membalas HTTP $asset_code. Aplikasinya hidup, tapi yang dilayani bukan build ini."
+            echo "Rollback di server: $ROLLBACK"
+            exit 1
+          fi
+          echo "OK: build $BUILD_ID benar-benar dilayani."
+
+      # Kabar hasil deploy ke grup. `always()` supaya tetap jalan saat langkah di atas gagal;
+      # tanpa kabar ini deploy yang merah cuma terlihat oleh yang kebetulan membuka Actions.
+      # Pesan commit dibaca lewat env, bukan interpolasi, supaya tidak bisa menyisipkan perintah.
+      - name: Susun kabar deploy
+        id: kabar
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          COMMIT_SHA: ${{ github.sha }}
+          ACTOR: ${{ github.actor }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          SUBJECT=$(printf '%s' "$COMMIT_MESSAGE" | head -n 1)
+          [ -n "$SUBJECT" ] || SUBJECT="(dijalankan manual oleh $ACTOR)"
+          SHORT_SHA=$(printf '%s' "$COMMIT_SHA" | cut -c1-7)
+          case "$JOB_STATUS" in
+            success) TEXT="Deploy BERHASIL: $SUBJECT ($SHORT_SHA). Build baru sudah dilayani situs." ;;
+            cancelled) TEXT="Deploy DIBATALKAN: $SUBJECT ($SHORT_SHA). Periksa apakah situs masih melayani build sebelumnya: $RUN_URL" ;;
+            *) TEXT="Deploy GAGAL: $SUBJECT ($SHORT_SHA). Kalau langkah yang gagal sesudah 'Extract and restart app', perintah rollback ada di log: $RUN_URL" ;;
+          esac
+          echo "teks=$TEXT" >> "$GITHUB_OUTPUT"
+
+      # continue-on-error: status deploy harus jujur soal deploy, jadi kabar yang memantul
+      # tidak memerahkan deploy yang berhasil. `wajib` tetap menandai langkahnya merah,
+      # karena saluran alarm yang mati diam-diam membuat semua alarm lain tak terlihat.
+      - name: Kabari grup tim
+        if: always()
+        continue-on-error: true
+        uses: Marlblue/website-ops/actions/kabari@8f016c53f902557e42072b93b2a7dfe99fcc4703 # main
+        with:
+          pesan: ${{ steps.kabar.outputs.teks }}
+          label: kalihcoffee.com
+          webhook: ${{ secrets.OPS_ALERT_WEBHOOK_URL }}
+          wajib: true

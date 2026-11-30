@@ -1,0 +1,43 @@
+allowBuilds:
+  canvas: true
+  esbuild: true
+  sharp: false
+  unrs-resolver: false
+ignoredBuiltDependencies:
+  - sharp
+  - unrs-resolver
+# Paket transitif yang versinya dipaksa naik ke versi yang sudah ditambal. Masing-masing
+# cukup dihapus begitu paket induknya menarik versi aman sendiri; cek dengan `pnpm why`.
+#
+# Kecuali yang ditandai "jalur pengunjung", semuanya cuma ada di perkakas build atau CLI
+# Sanity, tidak ikut ter-deploy (lihat scripts/audit-runtime-deps.ts). Override-nya tetap
+# dipasang supaya `pnpm audit` cuma menyisakan advisory yang memang bisa ditindak.
+# Semua di major yang sama, kecuali uuid 10 -> 11 dan brace-expansion 4 -> 5.
+overrides:
+  # Jalur pengunjung (next > postcss), GHSA-2v37-7h3g-55p8. Next 16.3 menyemat postcss
+  # yang masih mengizinkan nanoid 3.3.17.
+  nanoid@^3.0.0: ^3.3.18
+  # GHSA-fxqj-rqcc-2cmp. Selektornya sengaja ke induknya: `postcss` polos ikut menimpa
+  # versi postcss yang disemat persis oleh Next.
+  "@tailwindcss/postcss>postcss": ^8.5.23
+  brace-expansion@1: ^1.1.21
+  brace-expansion@2: ^2.1.7
+  brace-expansion@>=4: ^5.0.12
+  js-yaml@3: ^3.15.2
+  # Tanpa selektor major: @vercel/frameworks menyemat versi persis, jadi cuma override
+  # yang bisa menggesernya.
+  smol-toml: ^1.9.0
+  adm-zip: ^0.6.1
+  undici@6: ^6.28.0
+  # @module-federation/dts-plugin menyemat 7.29.0 persis. GHSA-rfgv-xxqx-mfg5 dkk.
+  undici@7: ^7.29.1
+  uuid@10: ^11.1.1
+  # Jalur pengunjung (next > postcss) dan css-tree di Sanity, GHSA-68fv-2mgg-jv7q.
+  source-map-js@1: ^1.2.2
+  # Sanity Studio (jalur editor), GHSA-6688-9rhm-gjv2 dan GHSA-p98j-92pf-mc4p.
+  dompurify@3: ^3.4.16
+  # CLI Sanity (@oclif/core, butuh ^10), GHSA-g3hv-75wg-m249: ditambal baru di 11.0.1.
+  # API yang dipakai oclif (named export `minimatch`) sama di 11. minimatch@3 milik
+  # ESLint (dev saja) sengaja tidak disentuh: ESLint 9 butuh API v3 dan tidak ada v3 yang
+  # ditambal, jadi advisory itu tetap muncul di `pnpm audit` penuh.
+  minimatch@10: ^11.0.1

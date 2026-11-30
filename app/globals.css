@@ -1,0 +1,403 @@
+@import "tailwindcss";
+
+/* Breakpoint bawaan Tailwind cuma membaca lebar layar, jadi laptop 1366x657
+   (layar 768 dikurangi toolbar browser) mendapat ukuran desktop penuh: nav
+   96px, logo 88px, judul hero text-7xl. Hasilnya judul menempel di bawah nav
+   tanpa jarak dan badge terdorong keluar layar. HP yang dipegang miring lebih
+   parah lagi: nav dan logonya memakan seperempat layar dan tombol reservasi
+   tidak terlihat sama sekali.
+
+   short dipakai untuk merapatkan nav dan hero di layar yang lebar tapi
+   pendek. very-short untuk HP landscape, yang tingginya bahkan tidak cukup
+   untuk versi rapatnya. Batasnya di 720px supaya laptop 1280x720 ikut, tapi
+   tablet dan desktop yang tinggi tetap memakai tampilan penuh. */
+@custom-variant short (@media (max-height: 720px));
+@custom-variant very-short (@media (max-height: 480px));
+
+:root {
+  --background: #ffffff;
+  --foreground: #1c1b1b;
+
+  /* Satu kurva untuk semua gerakan masuk di situs: kepala halaman, daftar di
+     /hubungi, dan scroll-reveal (components/ScrollReveal.tsx menyalin nilai
+     yang sama karena Web Animations API tidak bisa membaca var()). Expo-out
+     melambat tajam di ujung, jadi isinya terlihat mengendap ke tempatnya.
+     Sebelumnya tiap animasi memakai kurva dan jarak sendiri-sendiri, dan
+     perpindahan dari hero ke section di bawahnya terasa seperti dua situs. */
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-primary: #0f4f34;
+  --color-on-primary: #ffffff;
+  --color-surface: #fcf9f8;
+  --color-on-surface: #1c1b1b;
+  --color-secondary: #5c5f5e;
+  --color-outline-variant: #e5e2e1;
+
+  --spacing-gutter: 24px;
+  --spacing-container-max: 1280px;
+
+  --font-display: var(--font-hanken-grotesk), "Helvetica Neue", sans-serif;
+  --font-body: var(--font-inter), sans-serif;
+}
+
+html,
+body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* Font ikon Material Symbols Outlined */
+.material-symbols-outlined {
+  font-family: "Material Symbols Outlined";
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: "liga";
+  -webkit-font-smoothing: antialiased;
+  display: inline-block;
+}
+
+/* Kotak ikon sudah dikunci 1em x 1em dengan overflow: hidden di atas, jadi
+   ruangnya sudah benar sejak render pertama — elemennya tidak boleh
+   `display: none` selama menunggu font ikon. Begitu berubah jadi
+   inline-block, semua ikon di halaman mendadak menempati ruang sekaligus dan
+   mendorong isi di sekitarnya; itu penyumbang layout shift terbesar di audit
+   Lighthouse (CLS 0,16 — bagian terbesarnya dari section#intent dan deretan
+   badge di hero).
+
+   Yang perlu disembunyikan cuma warnanya, supaya teks ligatur mentah ("star",
+   "menu") tidak sempat terbaca. Berbeda dari visibility: hidden yang dulu
+   membekukan glyph fallback, elemen di sini tetap dirender sehingga teksnya
+   ikut dibentuk ulang begitu font ikonnya datang.
+
+   Selektornya sengaja `html:not(.icons-ready)`, bukan pasangan set/reset
+   color: aturan reset dengan spesifisitas sama akan menimpa utilitas warna
+   Tailwind (text-primary, text-yellow-400) yang dipakai ikon-ikon itu. Dengan
+   bentuk ini, begitu kelas icons-ready terpasang aturannya berhenti cocok dan
+   warna aslinya kembali dipakai apa adanya. */
+html:not(.icons-ready) .material-symbols-outlined {
+  color: transparent;
+}
+
+/* Ikon yang datang terlambat memudar masuk, tidak muncul mendadak. Transisinya
+   dipasang di aturan umum, bukan di .icons-ready, karena yang berubah justru
+   warna elemen yang sama saat kelas itu terpasang. Kalau font-nya sudah ada di
+   cache dan kelasnya terpasang sebelum frame pertama, tidak ada perubahan yang
+   perlu ditransisikan dan ikonnya langsung tampil penuh. */
+.material-symbols-outlined {
+  transition: color 200ms var(--ease-settle);
+}
+
+.material-symbols-outlined.fill-1 {
+  font-variation-settings: "FILL" 1;
+}
+
+.hero-gradient {
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.35) 100%);
+}
+
+/* Efek ketik judul hero (lihat components/Hero.tsx). Tiap huruf sudah ada di
+   HTML yang dikirim server dan cuma dimunculkan bergiliran lewat
+   animation-delay, tanpa JavaScript sama sekali: versi sebelumnya menambah
+   huruf dengan setTimeout di komponen klien, jadi judulnya baru mulai terisi
+   setelah hidrasi, sementara paragraf dan tombol di bawahnya sudah selesai
+   bergerak sejak paint pertama.
+
+   Jeda tiap huruf dikirim lewat --type-delay dari komponennya. Properti kustom
+   ikut terwaris ke ::after, jadi kursornya memakai jeda yang sama tanpa perlu
+   nilai kedua.
+
+   Yang dianimasikan opacity, bukan visibility atau display: huruf yang belum
+   gilirannya tetap menempati tempatnya (judul tidak tumbuh dan tidak ada layout
+   shift), dan opacity bisa dijalankan compositor. */
+.typewriter-char {
+  opacity: 0;
+  animation: typewriter-char 1ms linear forwards;
+  animation-delay: var(--type-delay);
+}
+
+@keyframes typewriter-char {
+  to { opacity: 1; }
+}
+
+/* Kursornya satu per huruf, masing-masing cuma tampil selama satu ketukan
+   (50ms, sama dengan jarak antar huruf di Hero.tsx), sehingga yang terlihat
+   seolah satu kursor yang berjalan lalu hilang begitu huruf terakhir tampil.
+
+   Bentuknya sama dengan kursor versi lama: inline-block selebar nol, jaraknya
+   dari huruf dibuat dengan transform. Kursor yang menempati ruang akan
+   menggeser sisa kalimat tiap satu huruf bertambah, dan itu terhitung sebagai
+   layout shift. Sempat dicoba position: absolute dengan top: 0 supaya tidak
+   membuka titik pergantian baris, tapi kotak absolut tidak ikut baseline
+   teksnya: kursornya terlihat naik turun sepanjang kalimat. Titik pergantian
+   baris ditangani di komponennya (tiap kata dibungkus whitespace-nowrap).
+
+   fill-mode forwards, bukan both: dengan both, keadaan awal keyframes (kursor
+   terlihat) berlaku juga sebelum animasinya mulai, artinya semua kursor tampil
+   sekaligus di frame pertama. Titik mulainya diambil dari opacity: 0 di aturan
+   ini. */
+.typewriter-char::after {
+  content: "|";
+  display: inline-block;
+  width: 0;
+  opacity: 0;
+  transform: translateX(2px);
+  font-weight: 100;
+  animation: typewriter-caret 50ms steps(1, end) forwards;
+  animation-delay: var(--type-delay);
+}
+
+@keyframes typewriter-caret {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+.masonry-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-auto-rows: 250px;
+  grid-auto-flow: dense;
+  gap: 1.5rem;
+}
+
+.masonry-item-tall {
+  grid-row: span 2;
+}
+
+.masonry-item-wide {
+  grid-column: span 2;
+}
+
+/* 767.98px, bukan 768px: md: milik Tailwind mulai di min-width 768px, jadi
+   dengan 768px kedua tata letak berlaku bersamaan tepat di lebar itu (iPad
+   potret), dan grid ini ikut versi ponsel sementara kepala section-nya sudah
+   versi tablet. */
+@media (max-width: 767.98px) {
+  .masonry-grid {
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-rows: 150px;
+    gap: 0.75rem;
+  }
+
+  .masonry-item-wide {
+    grid-column: span 1;
+  }
+}
+
+/* Sapuan cahaya diagonal di tombol utama /hubungi (lihat components/HubungiQuickActions.tsx) */
+.shimmer-button {
+  position: relative;
+  overflow: hidden;
+}
+
+.shimmer-button::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+  transform: rotate(45deg);
+  animation: shimmer 3s infinite linear;
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%) rotate(45deg); }
+  100% { transform: translateX(100%) rotate(45deg); }
+}
+
+/* Muncul-naik untuk daftar tautan di /hubungi, dipakai bersama animation-delay
+   inline (kelipatan 120ms, sama dengan kepala halaman) supaya itemnya tampil
+   berurutan. Sengaja memakai @keyframes, bukan
+   [data-reveal]: animasi ini menganimasikan `transform`, sementara utilitas
+   hover Tailwind v4 memakai properti `translate` yang terpisah — jadi efek
+   angkat saat hover tidak saling menimpa dengan animasi masuknya. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rise-in {
+  animation: rise-in 650ms var(--ease-settle) both;
+}
+
+/* Masuknya kepala halaman saat pertama dibuka: hero halaman depan
+   (components/Hero.tsx), PageHero, PageHeader, dan kepala halaman yang ditulis
+   sendiri. Sengaja bukan data-reveal: yang itu menunggu ScrollReveal jalan
+   setelah hidrasi, sementara isi paling atas harus sudah bergerak sebelum
+   JavaScript apa pun selesai diunduh. Pola jedanya sama di semua halaman:
+   judul langsung, lalu kelipatan 120ms untuk yang di bawahnya.
+
+   Ada dua kelas karena tidak semua isi kepala halaman boleh mulai dari
+   opacity 0. Aturannya: judul (dan apa pun yang sebaris di atasnya) memakai
+   .hero-settle, sisanya boleh .hero-enter. Di halaman depan pengecualiannya
+   paragraf, karena judulnya baru terisi huruf demi huruf (efek ketik) dan di
+   frame pertama isinya cuma satu huruf, jadi teks yang pertama kali terbaca di
+   ponsel adalah paragraf, tombol, dan badge. Versi pertama memudarkan ketiganya sekaligus, dan akibatnya di frame
+   pertama tidak ada teks sama sekali: paint pertama yang tercatat jadi gambar hero,
+   sehingga simulasi Lantern (dipakai Lighthouse dan PageSpeed Insights)
+   memasukkan unduhan gambar itu ke hitungan FCP. Di lokal dengan pihak ketiga
+   diblokir, FCP simulasinya naik dari 1560 ke 1950 ms di setiap run dan skor
+   Performance mobile turun dari sekitar 95 ke 84. Trace tanpa throttling tidak
+   memperlihatkan selisih itu (di lokal gambarnya datang di frame yang sama),
+   jadi jangan menyimpulkan aman hanya dari angka "observed".
+
+   Karena itu paragraf memakai .hero-settle yang cuma menggeser: teksnya sudah
+   terhitung tampil sejak frame pertama, dan pudar diberikan ke tombol dan
+   badge di bawahnya.
+
+   Yang dianimasikan hanya opacity dan transform. Tinggi, margin, atau filter
+   akan memaksa layout atau repaint tiap frame. */
+@keyframes hero-settle {
+  from {
+    transform: translateY(1rem);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.hero-settle {
+  animation: hero-settle 650ms var(--ease-settle) both;
+}
+
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-enter {
+  animation: hero-enter 650ms var(--ease-settle) both;
+}
+
+/* Gambar kepala halaman mengendap dari 1.05 ke ukuran aslinya. Sekali jalan, bukan ken
+   burns yang berputar terus: animasi yang tidak pernah berhenti membuat
+   compositor bekerja selama hero masih di layar, dan yang paling merasakannya
+   adalah ponsel yang sudah paling lambat memuat gambar itu.
+
+   Opacity-nya sengaja tidak ikut. Gambar ini elemen LCP halaman depan (audit
+   Lighthouse 19 September 2026 menunjuk img.object-cover di section#top), dan
+   LCP dihitung sejak elemennya tampil: memudarkannya dari nol akan memundurkan
+   LCP sebesar durasi animasinya sendiri. transform tidak menggeser angka itu
+   karena browser sudah menganggapnya tampil sejak frame pertama. */
+@keyframes hero-image-settle {
+  from {
+    transform: scale(1.05);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* data-settled dipasang skrip di components/ui/HeroImage.tsx begitu gambarnya
+   selesai dimuat. Tanpa atribut itu tidak ada animasi sama sekali: gambar yang
+   belum tiba tidak perlu mengendap, dan kalau skripnya tidak pernah jalan
+   gambarnya cuma tampil diam. */
+.hero-image-settle[data-settled] {
+  animation: hero-image-settle 1200ms var(--ease-settle) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise-in,
+  .hero-settle,
+  .hero-enter,
+  .hero-image-settle[data-settled] {
+    animation: none;
+  }
+
+  /* Judulnya langsung tampil utuh: animasinya dimatikan sekaligus titik
+     mulainya dikembalikan ke opacity 1, kalau tidak hurufnya tidak pernah
+     muncul. Kursor ikut ditiadakan karena tanpa efek ketik ia tidak menandai
+     apa pun. Sapuan cahaya di tombol /hubungi berjalan terus tanpa bisa
+     dihentikan pengunjung, jadi ikut dimatikan. Scroll-reveal ditangani
+     terpisah di bagian bawah berkas ini. */
+  .typewriter-char {
+    opacity: 1;
+    animation: none;
+  }
+
+  .typewriter-char::after,
+  .shimmer-button::after {
+    animation: none;
+    display: none;
+  }
+}
+
+/* Menyembunyikan scrollbar tanpa mematikan geser horizontalnya (tab kategori, dan sebagainya) */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Keadaan awal section yang muncul saat di-scroll (lihat
+   components/ScrollReveal.tsx). Yang ditulis di sini hanya titik mulainya;
+   gerakannya dijalankan komponen itu lewat element.animate() dengan
+   fill: "forwards", jadi setelah selesai animasinya yang menang atas aturan
+   ini dan tidak ada atribut apa pun yang perlu ditempel ke elemennya.
+
+   Dibungkus no-preference, bukan ditimpa aturan lain di blok reduce di atas:
+   @media tidak menambah spesifisitas, jadi aturan yang letaknya belakangan
+   yang menang — menyembunyikan di sini lalu menampilkan di sana akan membuat
+   pengunjung "kurangi gerak" tidak melihat apa pun, karena ScrollReveal
+   memang sengaja tidak berjalan untuk mereka.
+
+   reveal-fallback adalah jaring pengaman kalau ScrollReveal tidak pernah
+   jalan: JavaScript dimatikan, chunk gagal dimuat, atau hidrasi berhenti
+   karena error. Tanpa itu opacity: 0 di atas berlaku selamanya dan seluruh
+   section di bawah hero kosong tanpa tanda apa pun. Sengaja animasi CSS, bukan
+   <noscript>: noscript cuma menolong pengunjung yang mematikan JavaScript,
+   bukan yang JavaScript-nya jalan lalu gagal.
+
+   Kalau ScrollReveal jalan sebelum jedanya habis, animasi ini dibatalkan di
+   sana, jadi section tetap menunggu gilirannya muncul saat di-scroll. Kalau
+   hidrasinya lebih lambat dari jeda itu, section-nya dibiarkan tampil tanpa
+   animasi masuk: memudarkannya lagi dari nol justru membuat isi yang sudah
+   terbaca berkedip hilang. Empat detik dipilih supaya ponsel yang wajar sudah
+   selesai hidrasi, tapi pengunjung yang JavaScript-nya rusak tidak menunggu
+   terlalu lama. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    opacity: 0;
+    animation: reveal-fallback 0s 4s forwards;
+  }
+}
+
+@keyframes reveal-fallback {
+  to { opacity: 1; }
+}

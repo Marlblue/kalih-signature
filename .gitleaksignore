@@ -1,0 +1,7 @@
+# Temuan gitleaks yang sudah diperiksa dan bukan kunci yang masih berlaku. Satu baris
+# satu sidik jari (dicetak gitleaks di log CI job "rahasia"), dengan alasan di atasnya.
+# Kunci asli yang masih dipakai jangan didaftarkan di sini: cabut dulu di layanannya.
+#
+# Kosong sejak repo ini dibuat ulang dengan riwayat baru (30 November 2026). Dua temuan
+# lama (SHARED_SECRET Apps Script Agustus 2026, sudah diganti) cuma ada di riwayat repo
+# kalih-signature-arsip yang private.
