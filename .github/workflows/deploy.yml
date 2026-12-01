@@ -1,4 +1,4 @@
-name: Deploy to DomaiNesia
+name: Deploy ke DomaiNesia
 
 on:
   push:
