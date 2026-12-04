@@ -31,8 +31,7 @@ export default async function TerimaKasihPage({ params }: Props) {
 
   const cookieStore = await cookies();
   if (cookieStore.get(THANK_YOU_COOKIE)?.value !== "1") {
-    // Sama seperti halaman terima kasih Legal Clinic: render-nya sudah mulai
-    // di-stream saat pemeriksaan ini jalan, jadi pengalihannya dikirim sebagai
+    // Render-nya sudah mulai di-stream saat pemeriksaan ini jalan, jadi pengalihannya dikirim sebagai
     // <meta http-equiv="refresh">, bukan status 3xx. Isi halaman terima kasihnya
     // tetap tidak ikut terkirim.
     redirect(formHref);

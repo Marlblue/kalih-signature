@@ -138,7 +138,7 @@ describe("POST /api/csp-report", () => {
       await post(
         legacyReport({
           "violated-directive": "img-src",
-          "blocked-uri": "https://asing.test\n[legal-clinic] gagal meneruskan ke Apps Script",
+          "blocked-uri": "https://asing.test\n[vendor] gagal meneruskan ke Apps Script",
           "document-uri": "https://kalihcoffee.com/\r\n[pesan:kontak] palsu",
         }),
         { "x-real-ip": freshIp() }

@@ -7,12 +7,12 @@ import { describe, it } from "node:test";
 /**
  * Menjaga blok bersama di berkas .gs tetap identik.
  *
- * Kelima berkas Apps Script di folder ini membawa salinan fungsi yang sama,
+ * Keempat berkas Apps Script di folder ini membawa salinan fungsi yang sama,
  * dan itu tidak bisa dihindari: tiap Sheet adalah project terpisah yang tidak
  * bisa memuat modul dari project lain. Yang bisa dihindari adalah salinan yang
  * menyimpang tanpa ketahuan — dan di sini itu mudah terjadi, karena berkas .gs
  * tidak ikut di-build, tidak ikut di-lint, dan tidak ikut ter-deploy. Satu
- * perbaikan yang cuma diterapkan di empat dari lima berkas tidak membuat apa
+ * perbaikan yang cuma diterapkan di tiga dari empat berkas tidak membuat apa
  * pun gagal di mana pun.
  *
  * Yang dibandingkan hanya kodenya. Komentar sengaja boleh berbeda per berkas
@@ -93,10 +93,10 @@ function extract(source: string, name: string): string {
 }
 
 describe("blok bersama Apps Script", () => {
-  it("menemukan kelima berkas form", () => {
+  it("menemukan keempat berkas form", () => {
     // Kalau ada berkas form baru, ia ikut terjaring sendiri. Jumlahnya
     // ditegaskan supaya berkas yang hilang juga ketahuan.
-    assert.equal(formFiles().length, 5);
+    assert.equal(formFiles().length, 4);
   });
 
   for (const name of SHARED_NAMES) {
@@ -129,7 +129,7 @@ describe("blok bersama Apps Script", () => {
   });
 
   it("doPost di tiap berkas menulis asal kunjungan tepat sesudah barisnya, di dalam saveOnce", () => {
-    // Route handler sudah meneruskan UTM dan click id ke kelima script. Script
+    // Route handler sudah meneruskan UTM dan click id ke keempat script. Script
     // yang lupa memanggil writeAttribution tidak gagal apa-apa: parameternya
     // cuma diabaikan, dan lead dari form itu tersimpan tanpa asal kampanyenya.
     // Harus di dalam saveOnce karena getLastRow() baru pasti menunjuk baris

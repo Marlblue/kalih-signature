@@ -21,8 +21,8 @@ describe("trackLead", () => {
     const target: { dataLayer?: unknown[] } = {};
     stubWindow(target);
 
-    trackLead("legal-clinic");
-    assert.deepEqual(target.dataLayer, [{ event: LEAD_EVENT, form_type: "legal-clinic" }]);
+    trackLead("vendor");
+    assert.deepEqual(target.dataLayer, [{ event: LEAD_EVENT, form_type: "vendor" }]);
   });
 
   it("menambah ke dataLayer yang sudah ada tanpa menggantinya", () => {

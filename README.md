@@ -105,7 +105,7 @@ Backup manual dari laptop: `node scripts/backup-sanity.mjs [folder] [--gambar]`.
 
 ## Form
 
-Delapan form di situs ini semuanya mengirim ke route handler di `app/api`, lalu
+Tujuh form di situs ini semuanya mengirim ke route handler di `app/api`, lalu
 route handler itu yang meneruskan ke Google Apps Script dari sisi server.
 Browser tidak pernah memanggil URL Apps Script langsung — dengan begitu URL-nya
 tidak ikut ter-bundle ke JavaScript client dan status pengirimannya benar-benar
@@ -115,7 +115,6 @@ bisa diperiksa (dari browser, `mode: "no-cors"` selalu terlihat berhasil).
 | ------------------------------------------ | -------------------- | -------------------------- |
 | Kolaborasi KOL (`/hubungi/kolaborasi`)      | `/api/kolaborasi`    | `collaboration-form.gs`    |
 | Kolaborasi komunitas (`/hubungi/komunitas`) | `/api/komunitas`     | `community-form.gs`        |
-| Legal Clinic (`/hubungi/legal-clinic`)      | `/api/legal-clinic`  | `legal-clinic-form.gs`     |
 | Vendor partner (`/vendor`)                  | `/api/vendor`        | `vendor-form.gs`           |
 | Kontak, event, kolaborasi homepage, newsletter | `/api/pesan`      | `pesan-form.gs` (satu Sheet, tab per form) |
 
@@ -133,9 +132,8 @@ setelah dikirim — isiannya disimpan lebih dulu supaya calon tamu tidak hilang
 kalau chat WhatsApp-nya batal dikirim atau popup-nya diblokir browser.
 
 Setelah tersimpan, pengunjung dipindahkan ke `/terima-kasih/<form>` (isinya di
-`lib/forms/thank-you.ts`, slug-nya sama dengan `form_type` di GTM). Dua
-pengecualian: Legal Clinic tetap memakai `/hubungi/legal-clinic/terima-kasih`
-miliknya sendiri, dan ketiga form WhatsApp tetap di tempat kalau penyimpanannya
+`lib/forms/thank-you.ts`, slug-nya sama dengan `form_type` di GTM). Satu
+pengecualian: ketiga form WhatsApp tetap di tempat kalau penyimpanannya
 gagal atau popup-nya diblokir, karena tombol "Buka WhatsApp" di sana satu-satunya
 jalan pesannya sampai.
 
@@ -169,10 +167,9 @@ project Apps Script baru:**
 
 1. Perbarui nilainya di env Setup Node.js App cPanel (lalu Restart) dan di
    `.env.local` lokal.
-2. Samakan Script Property `SHARED_SECRET` di **kelima** project, satu per satu:
+2. Samakan Script Property `SHARED_SECRET` di **keempat** project, satu per satu:
    - [ ] Sheet kolaborasi KOL (`collaboration-form.gs`)
    - [ ] Sheet komunitas (`community-form.gs`)
-   - [ ] Sheet Legal Clinic (`legal-clinic-form.gs`)
    - [ ] Sheet vendor partner (`vendor-form.gs`)
    - [ ] Sheet pesan (`pesan-form.gs`: kontak, event, kolaborasi homepage,
      newsletter)
@@ -210,7 +207,7 @@ Tiga hal lain di jalur yang sama, ditambahkan dari audit September 2026:
   diteruskan, karena Sheets membuang nol di depan angka. Baris lama di tab
   Kontak dan Event yang nomornya tanpa nol perlu dibetulkan manual.
 
-Dua perubahan pertama baru berlaku setelah kelima berkas `.gs` ditempel ulang dan
+Dua perubahan pertama baru berlaku setelah keempat berkas `.gs` ditempel ulang dan
 di-deploy sebagai *New version*. Sebelum itu route handler tetap bekerja seperti
 biasa: script lama mengabaikan `submissionId` dan tidak mengirim `mail`.
 
@@ -230,7 +227,7 @@ Tambahan dari audit 17 September 2026:
   dikirim bersama tiap form. Di Sheet muncul sebagai kolom "UTM Source", "GCLID",
   dan seterusnya, ditambahkan otomatis di ujung kanan saat pertama kali ada
   nilainya. Kolom yang ditambahkan tim sendiri tidak tertimpa. Baru berlaku
-  setelah kelima berkas `.gs` ditempel ulang dan di-deploy sebagai *New version*;
+  setelah keempat berkas `.gs` ditempel ulang dan di-deploy sebagai *New version*;
   sebelum itu parameternya diabaikan tanpa error.
 - **Kegagalan form bisa dikirim ke grup tim.** Isi `OPS_ALERT_WEBHOOK_URL`
   (Telegram, Slack, atau Discord, lihat `.env.example`) di env cPanel.
@@ -256,8 +253,8 @@ butuh detail membuka Sheet.
 `next dev` sengaja tidak mengirim apa pun, walaupun `.env.local` di laptop berisi
 webhook yang sama.
 
-Rekap harian berjalan di tiap project Apps Script (lima pesan per pagi, satu per
-Sheet), jadi perlu dipasang manual di kelimanya:
+Rekap harian berjalan di tiap project Apps Script (empat pesan per pagi, satu per
+Sheet), jadi perlu dipasang manual di keempatnya:
 
 1. Tempel ulang isi `.gs` terbaru, lalu *Deploy > Manage deployments > New version*.
 2. *Project Settings > Script properties*: tambah `OPS_ALERT_WEBHOOK_URL` dengan
@@ -305,8 +302,8 @@ Ringkasnya:
 
 - `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_GTM_ID` — URL kanonik dan Google Tag Manager.
 - `NEXT_PUBLIC_SANITY_*` — project ID, dataset, dan versi API Sanity.
-- `COLLAB_SCRIPT_URL`, `COMMUNITY_SCRIPT_URL`, `LEGAL_CLINIC_SCRIPT_URL`,
-  `VENDOR_SCRIPT_URL`, `PESAN_SCRIPT_URL` — URL `/exec` tiap Apps Script.
+- `COLLAB_SCRIPT_URL`, `COMMUNITY_SCRIPT_URL`, `VENDOR_SCRIPT_URL`,
+  `PESAN_SCRIPT_URL` — URL `/exec` tiap Apps Script.
 - `FORMS_SHARED_SECRET` — bukti bahwa request datang dari situs ini.
 
 Di produksi, env dirawat di dua tempat, sama seperti nawwaf_friends dan sdbi:

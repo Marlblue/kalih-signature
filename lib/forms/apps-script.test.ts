@@ -38,7 +38,7 @@ describe("postToAppsScript", () => {
   });
 
   it("tetap berhasil untuk script lama yang cuma menjawab status ok", async () => {
-    // .gs tidak ikut ter-deploy. Sampai kelima script ditempel ulang, jawaban
+    // .gs tidak ikut ter-deploy. Sampai keempat script ditempel ulang, jawaban
     // tanpa `mail` dan `duplicate` harus tetap terbaca sebagai sukses biasa.
     stubFetch(() => jsonResponse(JSON.stringify({ status: "ok" })));
     const result = await postToAppsScript(SCRIPT_URL, FIELDS);

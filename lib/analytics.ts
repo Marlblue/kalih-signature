@@ -19,7 +19,6 @@ export type LeadForm =
   | "newsletter"
   | "kolaborasi-kol"
   | "komunitas"
-  | "legal-clinic"
   | "vendor";
 
 /** Nama event yang dipasang sebagai Custom Event trigger di GTM. */

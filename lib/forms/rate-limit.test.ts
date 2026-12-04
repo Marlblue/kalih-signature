@@ -114,7 +114,7 @@ describe("isRateLimited", () => {
 describe("pagu gabungan per IP", () => {
   it("lebih longgar dari jatah per form, tapi tetap jauh di bawah jumlah tujuh kunci", () => {
     // Ada tujuh kunci per-form (empat jenis di /api/pesan plus kolaborasi,
-    // komunitas, dan legal-clinic). Tanpa pagu gabungan, jatah per-IP efektif
+    // komunitas, dan vendor). Tanpa pagu gabungan, jatah per-IP efektif
     // adalah 7 x PER_FORM.max, dan itulah yang membuat kuota email Apps Script
     // bisa habis oleh satu sumber saja.
     const JUMLAH_KUNCI_PER_FORM = 7;
