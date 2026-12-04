@@ -144,17 +144,14 @@ query baru muncul di sana.
   Menambah env var berarti memperbarui `.env.example` dan salah satu dari dua tempat itu.
 - **Rate limit form disimpan di memori proses** dan ikut ter-reset tiap deploy. Cukup untuk
   meredam banjir submit dari satu sumber, bukan lapisan keamanan tunggal.
-- **`/hubungi/legal-clinic` berulang kali dicabut lalu ditayangkan lagi** atas permintaan
-  klien. Sejak 4 September 2026 programnya tayang. Kalau diminta dicabut lagi, yang
-  disentuh cuma empat tempat: metadata `robots` di halamannya sendiri, entri rutenya di
-  [`app/sitemap.ts`](app/sitemap.ts), `<LegalClinicTeaser />` di
-  [`app/(site)/page.tsx`](<app/(site)/page.tsx>),
-  dan kartunya di [`components/HubungiQuickActions.tsx`](components/HubungiQuickActions.tsx).
-  Komponen di `components/` jangan ikut dihapus, karena tinggal dipasang balik.
-- **Narasumber Legal Clinic tidak boleh ditampilkan namanya maupun fotonya.** Posternya
-  sendiri cuma menyebut "pakar dan praktisi hukum berpengalaman lebih dari 30 tahun".
-  Versi lama halaman ini memuat nama lengkap plus gelar di judul, Hero, dan teaser; itu
-  sudah dicabut atas permintaan yang bersangkutan, jadi jangan dikembalikan.
+- **Legal Clinic sudah dihapus seluruhnya (4 Desember 2026)**: halaman, route API,
+  komponen, poster, dan `legal-clinic-form.gs`. Sebelumnya fitur ini berkali-kali dicabut
+  lalu ditayangkan lagi atas permintaan klien. Kalau diminta kembali, ambil berkasnya dari
+  riwayat git sebelum commit penghapusannya, jangan ditulis ulang dari nol. Satu aturan
+  tetap berlaku kalau dipasang balik: narasumbernya tidak boleh ditampilkan nama maupun
+  fotonya. Posternya cuma menyebut "pakar dan praktisi hukum berpengalaman lebih dari
+  30 tahun"; versi lama yang memuat nama lengkap plus gelar sudah dicabut atas permintaan
+  yang bersangkutan.
 - **Jawaban FAQ di [`components/FAQ.tsx`](components/FAQ.tsx) ikut disiarkan sebagai
   `FAQPage` JSON-LD.** Isinya sudah dikonfirmasi klien (3 September 2026), jadi jangan
   disunting begitu saja: mengubah jawaban di sana berarti mengubah jawaban resmi Kalih

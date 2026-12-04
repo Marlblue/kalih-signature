@@ -8,13 +8,12 @@ type Props = {
 };
 
 /**
- * Isi halaman terima kasih, dipakai /terima-kasih/[form] dan halaman terima
- * kasih Legal Clinic. Tampilannya diambil dari halaman Legal Clinic yang lebih
- * dulu ada, supaya pengunjung yang mengisi dua form berbeda tidak melihat dua
- * gaya "berhasil" yang tidak saling kenal.
+ * Isi halaman terima kasih, dipakai /terima-kasih/[form]. Dipisah sebagai
+ * komponen supaya halaman terima kasih lain yang kelak dibuat tidak melahirkan
+ * gaya "berhasil" kedua yang tidak saling kenal.
  *
- * Isinya diterima sebagai children, bukan satu string pesan: Legal Clinic butuh
- * dua paragraf dengan penekanan berbeda.
+ * Isinya diterima sebagai children, bukan satu string pesan: halaman yang butuh
+ * dua paragraf dengan penekanan berbeda tetap bisa memakainya.
  */
 export default function ThankYouScreen({ children, action }: Props) {
   return (

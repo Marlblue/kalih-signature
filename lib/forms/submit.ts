@@ -14,7 +14,7 @@ export const FALLBACK_SUBMIT_ERROR = "Gagal mengirim. Silakan coba lagi.";
 /**
  * `fallbackError` dipakai saat server tidak sempat menjelaskan apa yang salah
  * (koneksi putus, atau responsnya bukan JSON). Bisa diisi kalimat yang lebih
- * spesifik per form — mis. "Gagal mengirim pendaftaran" untuk Legal Clinic —
+ * spesifik per form (mis. "Gagal mengirim form" untuk vendor)
  * supaya menyatukan logikanya di sini tidak menyeragamkan pesan yang dibaca
  * pengunjung. Pesan yang datang dari server selalu menang atas nilai ini.
  */

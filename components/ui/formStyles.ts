@@ -2,13 +2,13 @@
  * Kelas tampilan isian form, dikumpulkan di satu tempat.
  *
  * Situs ini punya dua gaya isian: bergaris bawah (form panjang di /hubungi dan
- * Legal Clinic) dan berbingkai membulat (form pendek yang berujung ke WhatsApp).
+ * /vendor) dan berbingkai membulat (form pendek yang berujung ke WhatsApp).
  * Sebelumnya rangkaian kelasnya disalin utuh di tiap komponen — belasan
  * salinan string yang sama persis, dan satu penyesuaian gaya berarti menyunting
  * semuanya satu per satu dengan risiko ada yang terlewat.
  */
 
-/** Isian bergaris bawah: dipakai form kolaborasi, komunitas, dan Legal Clinic. */
+/** Isian bergaris bawah: dipakai form kolaborasi, komunitas, dan vendor. */
 export const UNDERLINE_INPUT =
   "w-full border-0 border-b border-outline-variant bg-transparent py-2 px-0 focus:border-primary focus:ring-0 transition-colors outline-none placeholder:text-secondary/60";
 

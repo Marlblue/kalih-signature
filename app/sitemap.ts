@@ -27,7 +27,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/hubungi",
     "/hubungi/kolaborasi",
     "/hubungi/komunitas",
-    "/hubungi/legal-clinic",
     // Tidak ditautkan dari halaman mana pun (lihat app/(site)/vendor/page.tsx),
     // jadi entri ini satu-satunya cara mesin pencari menemukannya.
     "/vendor",

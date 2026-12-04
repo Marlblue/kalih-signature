@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import dynamic from "next/dynamic";
 import Hero from "@/components/Hero";
-import LegalClinicTeaser from "@/components/LegalClinicTeaser";
 import IntentGrid from "@/components/IntentGrid";
 import Facilities from "@/components/Facilities";
 import FamilyFocus from "@/components/FamilyFocus";
@@ -37,7 +36,6 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <LegalClinicTeaser />
       <IntentGrid />
       <Facilities />
       <FamilyFocus />

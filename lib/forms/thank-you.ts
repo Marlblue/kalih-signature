@@ -2,13 +2,11 @@ import type { LeadForm } from "../analytics";
 import { WHATSAPP_RESERVATION_URL } from "../constants";
 
 /**
- * Legal Clinic dikecualikan karena sudah punya halaman terima kasih sendiri di
- * /hubungi/legal-clinic/terima-kasih, lengkap dengan cookie yang menolak
- * kunjungan langsung dan teks langkah berikutnya yang dirujuk
- * LegalClinicSteps. Memindahkannya ke sini berarti mengganti URL yang mungkin
- * sudah dipasang sebagai tujuan di iklan.
+ * Alias tetap dipertahankan walau sekarang sama dengan LeadForm: form yang
+ * kelak punya halaman terima kasih sendiri cukup dikecualikan di sini lewat
+ * Exclude, tanpa menyentuh semua pemanggilnya.
  */
-export type ThankYouForm = Exclude<LeadForm, "legal-clinic">;
+export type ThankYouForm = LeadForm;
 
 type ThankYouContent = {
   /**
@@ -90,7 +88,7 @@ export function isThankYouForm(value: string): value is ThankYouForm {
 export const THANK_YOU_COOKIE = "form-submitted";
 
 /**
- * Sepuluh menit, sama dengan Legal Clinic: cukup untuk navigasi yang lambat
+ * Sepuluh menit: cukup untuk navigasi yang lambat
  * di sinyal jelek, tapi tidak membuat halaman terima kasih bisa dibuka ulang
  * keesokan harinya seolah baru saja mengirim.
  */

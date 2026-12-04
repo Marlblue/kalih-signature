@@ -1,9 +1,9 @@
 /**
- * Sumber kanonik untuk blok yang sama di kelima berkas .gs di folder ini.
+ * Sumber kanonik untuk blok yang sama di keempat berkas .gs di folder ini.
  *
  * Berkas ini TIDAK ditempel ke Apps Script mana pun. Tiap Sheet adalah project
  * Apps Script yang berdiri sendiri dan tidak bisa saling memuat modul, jadi
- * kelima berkas lain memang harus membawa salinannya masing-masing. Yang
+ * keempat berkas lain memang harus membawa salinannya masing-masing. Yang
  * berbahaya bukan salinannya, melainkan salinan yang menyimpang: yang
  * diduplikasi di sini kebetulan justru perbandingan token dan pencegahan
  * formula injection, dan berkas .gs tidak ikut ter-build maupun ter-deploy —
@@ -20,7 +20,7 @@
  * 1. Ubah di sini lebih dulu.
  * 2. Jalankan `pnpm test` — tesnya akan menyebutkan berkas mana yang belum
  *    ikut diubah.
- * 3. Samakan kelimanya, lalu tempel ulang tiap berkas ke editor Apps Script
+ * 3. Samakan keempatnya, lalu tempel ulang tiap berkas ke editor Apps Script
  *    masing-masing dan Deploy > Manage deployments > Version: New version.
  *    Selama langkah ini belum dilakukan, perubahannya tidak berlaku apa-apa.
  */

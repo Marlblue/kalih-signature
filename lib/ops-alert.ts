@@ -32,7 +32,6 @@ export const LEAD_NOTIFY_CAP = { windowMs: 60 * 60 * 1000, max: 30 };
 const FORM_NAMES: Record<string, string> = {
   kolaborasi: "Kolaborasi KOL (/hubungi/kolaborasi)",
   komunitas: "Kolaborasi komunitas (/hubungi/komunitas)",
-  "legal-clinic": "Pendaftaran Legal Clinic",
   vendor: "Pendaftaran vendor partner (/vendor)",
   "pesan:kontak": "Pesan kontak (/contact-us)",
   "pesan:event": "Inquiry event (/event)",
@@ -97,7 +96,7 @@ export function alertOps(key: string, message: string, now: number = Date.now())
 /**
  * Asal kunjungan yang boleh ikut di notifikasi lead. Hanya ini: parameter
  * kampanye tidak mengenali siapa pun, sementara isian form (nama, nomor
- * WhatsApp, email, cerita masalah hukum di Legal Clinic) tidak boleh keluar ke
+ * WhatsApp, email, isi pesan) tidak boleh keluar ke
  * layanan pihak ketiga seperti Telegram. Yang perlu detailnya membuka Sheet.
  */
 export type LeadSource = {

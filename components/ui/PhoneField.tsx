@@ -31,7 +31,7 @@ type Props = {
 /**
  * Isian nomor WhatsApp Indonesia dengan awalan "+62" yang tidak ikut diketik.
  *
- * Sebelumnya blok ini disalin utuh di tiga form (KOL, komunitas, Legal Clinic),
+ * Sebelumnya blok ini disalin utuh di beberapa form (KOL, komunitas, dan lainnya),
  * lengkap dengan pattern, title, placeholder, dan satu rangkaian kelas Tailwind
  * yang tidak pernah masuk formStyles.ts. Yang paling merepotkan bukan
  * panjangnya, melainkan bahwa tiap salinan juga membawa kewajiban di sisi

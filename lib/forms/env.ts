@@ -7,8 +7,6 @@
 
 export const COLLAB_SCRIPT_URL = process.env.COLLAB_SCRIPT_URL ?? "";
 
-export const LEGAL_CLINIC_SCRIPT_URL = process.env.LEGAL_CLINIC_SCRIPT_URL ?? "";
-
 /** Form kolaborasi komunitas — Sheet dan Apps Script-nya terpisah dari KOL. */
 export const COMMUNITY_SCRIPT_URL = process.env.COMMUNITY_SCRIPT_URL ?? "";
 
@@ -32,7 +30,7 @@ export const PESAN_SCRIPT_URL = process.env.PESAN_SCRIPT_URL ?? "";
  */
 export const FORMS_SHARED_SECRET = process.env.FORMS_SHARED_SECRET ?? "";
 
-// Sengaja berisik: tanpa ini kegagalannya muncul sebagai delapan form yang sama-sama
+// Sengaja berisik: tanpa ini kegagalannya muncul sebagai tujuh form yang sama-sama
 // membalas "gagal diproses" dengan sebab yang harus ditebak. Dicatat sekali saat modul
 // dimuat, karena yang dilaporkan konfigurasi, bukan kejadian.
 if (!FORMS_SHARED_SECRET && process.env.NODE_ENV === "production") {
@@ -40,13 +38,6 @@ if (!FORMS_SHARED_SECRET && process.env.NODE_ENV === "production") {
     "[forms] FORMS_SHARED_SECRET kosong, jadi tidak ada token yang dikirim ke Apps Script " +
       "dan semua submit akan ditolak dengan \"unauthorized\". Isi nilainya di env " +
       "Setup Node.js App cPanel (lalu Restart), sama persis dengan Script Property " +
-      "SHARED_SECRET di kelima project Apps Script."
+      "SHARED_SECRET di keempat project Apps Script."
   );
 }
-
-/**
- * Cookie penanda submit Legal Clinic berhasil, dipasang app/api/legal-clinic/route.ts dan
- * dibaca halaman terima kasihnya. Di sini karena route handler cuma boleh mengekspor
- * handler HTTP dan route segment config.
- */
-export const LEGAL_CLINIC_SUBMITTED_COOKIE = "legal-clinic-submitted";
