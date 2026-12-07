@@ -14,6 +14,11 @@ concurrency:
   group: deploy-production
   cancel-in-progress: false
 
+# Tidak ada langkah yang menulis ke repo lewat GITHUB_TOKEN, dan repo ini publik:
+# token dibatasi baca saja supaya action pihak ketiga tidak mewarisi izin tulis.
+permissions:
+  contents: read
+
 jobs:
   deploy:
     # Dipaku, bukan ubuntu-latest. Mulai 19 Oktober 2026 label itu menunjuk
