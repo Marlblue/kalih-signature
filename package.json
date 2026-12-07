@@ -31,7 +31,7 @@
     "not dead"
   ],
   "devDependencies": {
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "@sanity/client": "^8.17.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^24.19.4",
