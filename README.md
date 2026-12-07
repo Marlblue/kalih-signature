@@ -273,8 +273,9 @@ website-ops supaya klien baru cukup ditambah satu job di sana.
 ## Repo publik
 
 Repo ini dibuat ulang sebagai repo publik pada 30 November 2026, dengan riwayat baru
-mulai dari satu commit. Riwayat lamanya (sampai PR #88) ada di
-`Marlblue/kalih-signature-arsip`, private dan diarsipkan. Riwayat lama tidak dibawa karena
+mulai dari satu commit. Riwayat lamanya (sampai PR #88) sempat disimpan di repo private
+`Marlblue/kalih-signature-arsip`, yang dihapus pada 7 Desember 2026, jadi riwayat itu sudah
+tidak ada di mana pun. Riwayat lama tidak dibawa karena
 memuat nama dan foto narasumber Legal Clinic yang dicabut atas permintaan yang
 bersangkutan (lihat CLAUDE.md), dan repo publik membuat setiap commit lama terbaca.
 
