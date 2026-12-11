@@ -40,6 +40,9 @@ jobs:
     # juga. Kembalikan ke ubuntu-latest begitu ci.yml hijau di Ubuntu 26
     # selama beberapa minggu.
     runs-on: ubuntu-24.04
+    # Biasanya selesai dalam 6 menit. Batas ini supaya SSH yang menggantung tidak memakan
+    # jatah menit Actions sampai batas bawaan 6 jam, sambil menahan antrean deploy berikutnya.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -135,10 +138,13 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           # Kosongkan secret ini kalau key-nya dibuat tanpa passphrase.
           passphrase: ${{ secrets.SSH_PASSPHRASE }}
+          # Opsional tapi disarankan; kosong = host key tidak diperiksa (README, bagian Deploy).
+          fingerprint: ${{ secrets.SSH_FINGERPRINT }}
           source: deploy.tar.gz
           target: "~/"
 
       - name: Extract and restart app
+        id: tukar
         uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
         with:
           host: ${{ secrets.SSH_HOST }}
@@ -146,6 +152,8 @@ jobs:
           username: ${{ secrets.SSH_USERNAME }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           passphrase: ${{ secrets.SSH_PASSPHRASE }}
+          # Opsional tapi disarankan; kosong = host key tidak diperiksa (README, bagian Deploy).
+          fingerprint: ${{ secrets.SSH_FINGERPRINT }}
           script: |
             set -e
             cd ~/kalihcoffee
@@ -156,7 +164,7 @@ jobs:
             # yang isinya belum lengkap — dan kalau tar-nya gagal di tengah,
             # yang tertinggal di server adalah setengah build tanpa jalan
             # kembali. Dengan pola ini jendelanya tinggal selama dua `mv`.
-            rm -rf .next/standalone.incoming .next/standalone.previous
+            rm -rf .next/standalone.incoming .next/standalone.previous .next/standalone.gagal
             mkdir -p .next/standalone.incoming
             tar -xzf ~/deploy.tar.gz -C .next/standalone.incoming
             rm ~/deploy.tar.gz
@@ -239,7 +247,7 @@ jobs:
 
           if [ "$alive" != "1" ]; then
             echo "::error::$URL tidak membalas HTTP 200 dalam 2 menit setelah restart."
-            echo "Rollback di server: $ROLLBACK"
+            echo "Rollback otomatis dijalankan langkah berikutnya. Perintah manualnya: $ROLLBACK"
             exit 1
           fi
 
@@ -263,10 +271,36 @@ jobs:
           done
           if [ "$asset_code" != "200" ]; then
             echo "::error::$ASSET membalas HTTP $asset_code. Aplikasinya hidup, tapi yang dilayani bukan build ini."
-            echo "Rollback di server: $ROLLBACK"
+            echo "Rollback otomatis dijalankan langkah berikutnya. Perintah manualnya: $ROLLBACK"
             exit 1
           fi
           echo "OK: build $BUILD_ID benar-benar dilayani."
+
+      # Hanya kalau versi baru sudah ditukar lalu ada langkah yang gagal sesudahnya. Dulu
+      # perintahnya cuma dicetak di log, jadi situs tetap mati sampai ada yang membaca log dan
+      # SSH ke server. Build yang gagal disimpan sebagai .gagal untuk diperiksa. Job-nya tetap
+      # merah: rollback memulihkan situs, bukan membenarkan build-nya.
+      - name: Kembalikan versi sebelumnya
+        id: rollback
+        if: failure() && steps.tukar.outcome == 'success'
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: ${{ secrets.SSH_PORT }}
+          username: ${{ secrets.SSH_USERNAME }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          passphrase: ${{ secrets.SSH_PASSPHRASE }}
+          # Opsional tapi disarankan; kosong = host key tidak diperiksa (README, bagian Deploy).
+          fingerprint: ${{ secrets.SSH_FINGERPRINT }}
+          script: |
+            set -e
+            cd ~/kalihcoffee
+            test -d .next/standalone.previous
+            rm -rf .next/standalone.gagal
+            mv .next/standalone .next/standalone.gagal
+            mv .next/standalone.previous .next/standalone
+            mkdir -p tmp
+            touch tmp/restart.txt
 
       # Kabar hasil deploy ke grup. `always()` supaya tetap jalan saat langkah di atas gagal;
       # tanpa kabar ini deploy yang merah cuma terlihat oleh yang kebetulan membuka Actions.
@@ -276,6 +310,7 @@ jobs:
         if: always()
         env:
           JOB_STATUS: ${{ job.status }}
+          ROLLBACK: ${{ steps.rollback.outcome }}
           COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
           COMMIT_SHA: ${{ github.sha }}
           ACTOR: ${{ github.actor }}
@@ -287,8 +322,13 @@ jobs:
           case "$JOB_STATUS" in
             success) TEXT="Deploy BERHASIL: $SUBJECT ($SHORT_SHA). Build baru sudah dilayani situs." ;;
             cancelled) TEXT="Deploy DIBATALKAN: $SUBJECT ($SHORT_SHA). Periksa apakah situs masih melayani build sebelumnya: $RUN_URL" ;;
-            *) TEXT="Deploy GAGAL: $SUBJECT ($SHORT_SHA). Kalau langkah yang gagal sesudah 'Extract and restart app', perintah rollback ada di log: $RUN_URL" ;;
+            *) TEXT="Deploy GAGAL: $SUBJECT ($SHORT_SHA). Cek log: $RUN_URL" ;;
           esac
+          if [ "$ROLLBACK" = "success" ]; then
+            TEXT="$TEXT Situs sudah dikembalikan ke build sebelumnya."
+          elif [ "$ROLLBACK" = "failure" ]; then
+            TEXT="$TEXT Rollback otomatis juga GAGAL, situs perlu dicek sekarang."
+          fi
           echo "teks=$TEXT" >> "$GITHUB_OUTPUT"
 
       # continue-on-error: status deploy harus jujur soal deploy, jadi kabar yang memantul

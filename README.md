@@ -329,20 +329,28 @@ kirim hasil `standalone` lewat SSH ke DomaiNesia, lalu restart aplikasi dengan
 `https://kalihcoffee.com/`.
 
 Build baru dibongkar ke `.next/standalone.incoming` dulu, baru ditukar dengan
-dua `mv` — jadi tidak ada momen di mana aplikasi menunjuk ke direktori yang
+dua `mv`, jadi tidak ada momen di mana aplikasi menunjuk ke direktori yang
 isinya setengah jadi. Versi sebelumnya disimpan sebagai
 `.next/standalone.previous` sampai deploy berikutnya.
 
 Setelah restart, workflow menunggu situsnya membalas HTTP 200 (12 percobaan,
-jeda 10 detik). Kalau tidak juga naik, deploy-nya ditandai merah dan perintah
-rollback-nya dicetak di log:
+jeda 10 detik) dan memastikan aset build ini yang dilayani. Kalau gagal, langkah
+"Kembalikan versi sebelumnya" menukar `.previous` balik dan me-restart app; build
+yang gagal disimpan sebagai `.next/standalone.gagal` untuk diperiksa. Deploy-nya
+tetap ditandai merah. Rollback manual (misalnya bug yang baru ketahuan setelah
+deploy hijau):
 
 ```bash
 cd ~/kalihcoffee
-rm -rf .next/standalone
+rm -rf .next/standalone.gagal
+mv .next/standalone .next/standalone.gagal
 mv .next/standalone.previous .next/standalone
 touch tmp/restart.txt
 ```
+
+Host key server baru diperiksa kalau secret `SSH_FINGERPRINT` diisi (sidik jari
+SHA256 host key, lihat cPanel > SSH Access atau `ssh-keyscan -p <port> <host> |
+ssh-keygen -lf -`). Kosong = host key apa pun diterima, jadi sebaiknya diisi.
 
 ### Header yang diubah oleh server, bukan oleh aplikasi
 
