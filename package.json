@@ -31,7 +31,7 @@
     "not dead"
   ],
   "devDependencies": {
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@sanity/client": "^8.18.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^24.19.5",
@@ -40,7 +40,7 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.1",
     "tailwindcss": "^4",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "^6"
   },
   "engines": {
