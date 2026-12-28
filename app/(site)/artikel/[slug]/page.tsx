@@ -88,7 +88,7 @@ export async function generateStaticParams() {
  * pintu lain: cukup satu skrip yang meminta /artikel/<acak> berulang kali.
  *
  * Daftar slug diambil dengan query tanpa parameter, sama persis untuk semua
- * pengunjung, jadi dilayani cache CDN dan tidak bisa dipaksa meleset. Slug yang
+ * pengunjung, jadi dilayani cache Next dan tidak bisa dipaksa meleset. Slug yang
  * tidak ada di sana berhenti sebagai 404 tanpa satu pun query unik.
  *
  * Pagu per-IP sengaja tidak dipakai di sini: halaman ini di-cache ISR, dan

@@ -18,6 +18,15 @@ function fetchArticles<T>(query: string, params: QueryParams = {}): Promise<T> {
 }
 
 /**
+ * Daftar slug dibaca langsung dari API, bukan CDN Sanity. CDN bisa masih memberi daftar lama
+ * beberapa saat sesudah publish; kalau itu yang terbaca tepat sesudah webhook membuang cache,
+ * daftar lamanya tersimpan lagi dan artikel baru 404 beberapa menit (28 Des 2026).
+ * Query-nya tanpa parameter dan tetap disimpan cache Next, jadi slug karangan tidak menambah
+ * permintaan ke API.
+ */
+const directClient = sanityClient.withConfig({ useCdn: false });
+
+/**
  * Tanggal terbit: `publishedAt` kalau editor mengisinya sendiri di Studio,
  * kalau tidak jatuh ke `_createdAt`. Dipakai di projection sekaligus di
  * `order(...)` supaya urutan daftar mengikuti tanggal yang sama dengan yang
@@ -155,7 +164,11 @@ export const getLatestArticles = cache(async function (
 });
 
 export const getAllArticleSlugs = cache(async function (): Promise<string[]> {
-  return fetchArticles<string[]>(`*[_type == "article" && defined(slug.current)].slug.current`);
+  return directClient.fetch<string[]>(
+    `*[_type == "article" && defined(slug.current)].slug.current`,
+    {},
+    { next: { tags: [ARTICLE_TAG], revalidate: 60 } }
+  );
 });
 
 /**
