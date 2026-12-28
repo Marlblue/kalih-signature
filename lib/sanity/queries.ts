@@ -138,9 +138,13 @@ export const getFeaturedArticle = cache(async function (): Promise<SanityArticle
 export const getArticleBySlug = cache(async function (
   slug: string
 ): Promise<SanityArticle | null> {
-  return fetchArticles<SanityArticle | null>(
+  // Lewat directClient dengan alasan yang sama seperti daftar slug: CDN yang belum tahu artikel
+  // barunya membalas null, dan itu juga berakhir sebagai 404. Pemanggilnya memeriksa slug ke
+  // getAllArticleSlugs dulu, jadi slug karangan tidak sampai ke sini.
+  return directClient.fetch<SanityArticle | null>(
     `*[_type == "article" && slug.current == $slug][0] ${ARTICLE_PROJECTION}`,
-    { slug }
+    { slug },
+    { next: { tags: [ARTICLE_TAG] } }
   );
 });
 
