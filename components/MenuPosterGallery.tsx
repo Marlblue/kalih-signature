@@ -6,6 +6,11 @@ import Eyebrow from "@/components/ui/Eyebrow";
 
 type Poster = { src: string; alt: string; label: string };
 
+/**
+ * Halaman buku menu cetak dari klien (Desember 2026, 13 halaman), dirender 1600px dari PDF-nya.
+ * Sampulnya tidak dipasang karena tidak memuat menu. Bulan ada di nama berkas supaya edisi
+ * berikutnya otomatis memakai nama baru: gambar di /public di-cache setahun.
+ */
 const SECTIONS: { id: string; eyebrow: string; title: string; posters: Poster[] }[] = [
   {
     id: "minuman",
@@ -13,34 +18,34 @@ const SECTIONS: { id: string; eyebrow: string; title: string; posters: Poster[] 
     title: "Minuman",
     posters: [
       {
-        src: "/menu-kalih/menu-kalih-1.webp",
-        alt: "Menu Espresso Based dan Manual Brew Kalih Signature",
-        label: "Espresso Based & Manual Brew",
+        src: "/menu-kalih/menu-kalih-2026-12-espresso-manual-brew-tea.webp",
+        alt: "Menu Espresso Based, Manual Brew, dan Artisan Tea Kalih Signature",
+        label: "Espresso, Manual Brew & Artisan Tea",
       },
       {
-        src: "/menu-kalih/menu-kalih-2.webp",
-        alt: "Menu Artisan Tea dan Coffee Milk Kalih Signature",
-        label: "Artisan Tea & Coffee Milk",
+        src: "/menu-kalih/menu-kalih-2026-12-coffee-milk.webp",
+        alt: "Menu kopi susu: Kalih Signature, Palm Sugar, Salted Caramel, Butterscotch, dan Kalih Pokat Kalih Signature",
+        label: "Coffee Milk",
       },
       {
-        src: "/menu-kalih/menu-kalih-3.webp",
-        alt: "Menu Non Coffee dan Mocktail Kalih Signature",
-        label: "Non Coffee & Mocktail",
+        src: "/menu-kalih/menu-kalih-2026-12-americano-tea.webp",
+        alt: "Menu Americano buah dan teh: Berrycano, Americano Peach, Thai Tea, dan Lychee Tea Kalih Signature",
+        label: "Fruity Americano & Tea",
       },
       {
-        src: "/menu-kalih/menu-kalih-4.webp",
-        alt: "Menu Creamy Milky Kalih Signature",
+        src: "/menu-kalih/menu-kalih-2026-12-mocktail.webp",
+        alt: "Menu mocktail: Nanas Berawan, Espresso Dynamite, Lychee O'reilly, dan Summer Cloud Kalih Signature",
+        label: "Mocktail",
+      },
+      {
+        src: "/menu-kalih/menu-kalih-2026-12-creamy-milky.webp",
+        alt: "Menu minuman susu: Choco Mint Latte, Greentea Cookies, Taro, dan Red Velvet Kalih Signature",
         label: "Creamy Milky",
       },
       {
-        src: "/menu-kalih/menu-kalih-5.webp",
-        alt: "Menu Smoothies Kalih Signature",
-        label: "Smoothies",
-      },
-      {
-        src: "/menu-kalih/menu-kalih-6.webp",
-        alt: "Menu Matcha Series Kalih Signature",
-        label: "Matcha Series",
+        src: "/menu-kalih/menu-kalih-2026-12-smoothies-matcha.webp",
+        alt: "Menu smoothies dan matcha: Dragon Boost, Happy Avocado, Matcha Praline, dan Matcha Latte Kalih Signature",
+        label: "Smoothies & Matcha",
       },
     ],
   },
@@ -50,24 +55,24 @@ const SECTIONS: { id: string; eyebrow: string; title: string; posters: Poster[] 
     title: "Menu Utama",
     posters: [
       {
-        src: "/menu-kalih/menu-kalih-9.webp",
-        alt: "Menu Rice Meals Kalih Signature",
-        label: "Rice Meals",
+        src: "/menu-kalih/menu-kalih-2026-12-rice-dishes.webp",
+        alt: "Menu nasi: Nasi Goreng Spesial, Ayam Goreng, Bebek Goreng, dan Mandhi Sulthan Kalih Signature",
+        label: "Rice & Dishes",
       },
       {
-        src: "/menu-kalih/menu-kalih-10.webp",
-        alt: "Menu Rice Meals Premium Kalih Signature",
-        label: "Rice Meals Premium",
+        src: "/menu-kalih/menu-kalih-2026-12-bento-bowl.webp",
+        alt: "Menu Bento dan Rice Bowl: Chicken Mushroom Japanese, Balinese Sambal, dan Dori Bento Kalih Signature",
+        label: "Bento & Bowl",
       },
       {
-        src: "/menu-kalih/menu-kalih-11.webp",
-        alt: "Menu Noodles dan Soup Kalih Signature",
-        label: "Noodles & Soup",
+        src: "/menu-kalih/menu-kalih-2026-12-mie-kuah.webp",
+        alt: "Menu mie dan kuah: Katana Spicy, Mie Goreng, Tom Yum, dan Tongseng Kalih Signature",
+        label: "Mie & Kuah",
       },
       {
-        src: "/menu-kalih/menu-kalih-12.webp",
-        alt: "Menu Western Dishes Kalih Signature",
-        label: "Western Dishes",
+        src: "/menu-kalih/menu-kalih-2026-12-western.webp",
+        alt: "Menu western: Creamy Carbonara, Aglio Olio, Texas Chicken Steak, dan Chicken Steak BBQ Kalih Signature",
+        label: "Western Style",
       },
     ],
   },
@@ -77,14 +82,14 @@ const SECTIONS: { id: string; eyebrow: string; title: string; posters: Poster[] 
     title: "Snack & Dessert",
     posters: [
       {
-        src: "/menu-kalih/menu-kalih-8.webp",
-        alt: "Menu Savory Snack Kalih Signature",
-        label: "Savory Snack",
+        src: "/menu-kalih/menu-kalih-2026-12-savory-bites.webp",
+        alt: "Menu camilan gurih: French Fries, Potato Wedges, Spicy Chicken Wing, dan Mix Platter Royal Kalih Signature",
+        label: "Savory Bites",
       },
       {
-        src: "/menu-kalih/menu-kalih-7.webp",
-        alt: "Menu Sweet Snack Kalih Signature",
-        label: "Sweet Snack",
+        src: "/menu-kalih/menu-kalih-2026-12-toast-bites.webp",
+        alt: "Menu roti panggang dan camilan manis: Churros, Banana Pop, dan Chocotella Toast Kalih Signature",
+        label: "Toast & Bites",
       },
     ],
   },

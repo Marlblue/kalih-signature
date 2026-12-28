@@ -129,7 +129,12 @@ jobs:
       # berarti kunci server ini diserahkan ke kode yang belum pernah dilihat
       # siapa pun di sini. Komentar versinya dijaga supaya tetap terbaca saat
       # menaikkan versi: cari SHA tag barunya, jangan tulis tag-nya.
+      # Batas sendiri: biasanya di bawah semenit, tapi 28 Desember 2026 scp menggantung 23 menit
+      # (command_timeout bawaan action-nya tidak menghentikannya) sampai batas job tercapai. Job
+      # yang habis waktu berstatus "cancelled"; langkah yang habis waktu berstatus "failure",
+      # dan itu yang diulang ulang-deploy.yml.
       - name: Upload build to server
+        timeout-minutes: 6
         uses: appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345 # v1.0.0
         with:
           host: ${{ secrets.SSH_HOST }}

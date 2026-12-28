@@ -27,11 +27,12 @@ export const BUSINESS_GEO = { latitude: -6.8887307, longitude: 109.1503639 };
 
 /**
  * Kisaran harga untuk `priceRange` di JSON-LD, dibaca dari poster menu di
- * public/menu-kalih: termurah Amdk (8k), termahal Mix Platter Royal (57k).
+ * public/menu-kalih: termurah Espresso (15k), termahal Mix Platter Royal (57k),
+ * belum termasuk pajak.
  * Harga menu tidak disimpan sebagai data di repo ini, jadi kalau posternya
  * diganti, cek ulang angka ini.
  */
-export const PRICE_RANGE = "Rp8.000 - Rp57.000";
+export const PRICE_RANGE = "Rp15.000 - Rp57.000";
 
 export const INSTAGRAM_URL = "https://www.instagram.com/kalih.signature/";
 export const FACEBOOK_URL = "https://www.facebook.com/profile.php?id=61591835167127&locale=id_ID";
