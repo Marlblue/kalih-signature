@@ -38,6 +38,12 @@
   --color-secondary: #5c5f5e;
   --color-outline-variant: #e5e2e1;
 
+  /* Halaman /ramadhan: malam di rooftop, dengan cahaya lampu pijar sebagai aksen. */
+  --color-malam: #0b1f18;
+  --color-malam-naik: #14312a;
+  --color-lampu: #ffc978;
+  --color-krem: #f7f8f5;
+
   --spacing-gutter: 24px;
   --spacing-container-max: 1280px;
 
@@ -329,12 +335,76 @@ html:not(.icons-ready) .material-symbols-outlined {
   animation: hero-image-settle 1200ms var(--ease-settle) both;
 }
 
+/* Hero /ramadhan (components/ramadhan/RooftopSenja.tsx): sore memudar ke magrib, lalu lampu
+   gantungnya menyala bergiliran. Semuanya menunggu data-settled di foto magribnya (dipasang
+   HeroImage saat gambarnya selesai dimuat), supaya di jaringan lambat lampunya tidak menyala
+   di atas foto yang masih sore. Sekali jalan dan hanya opacity, dengan alasan yang sama seperti gambar
+   hero di atas: animasi tanpa akhir membuat compositor ponsel lambat bekerja terus. */
+@keyframes senja-turun {
+  from { opacity: 0; }
+}
+
+.senja-turun:not([data-settled]),
+.senja-turun:not([data-settled]) ~ .cahaya-lampu,
+.senja-turun:not([data-settled]) ~ * .lampu-nyala {
+  opacity: 0;
+}
+
+.senja-turun[data-settled] {
+  animation: senja-turun 2600ms ease-in-out 200ms both;
+}
+
+@keyframes tabir-sore {
+  to { opacity: 0; }
+}
+
+.senja-turun[data-settled] ~ .tabir-sore {
+  animation: tabir-sore 2600ms ease-in-out 200ms both;
+}
+
+.senja-turun[data-settled] ~ .cahaya-lampu {
+  animation: senja-turun 1900ms ease-in-out 1500ms both;
+}
+
+/* Bohlam pijar menyala dengan satu kedipan pendek sebelum terang penuh. */
+@keyframes lampu-nyala {
+  0% { opacity: 0; }
+  30% { opacity: 0.8; }
+  45% { opacity: 0.35; }
+  100% { opacity: 1; }
+}
+
+.senja-turun[data-settled] ~ * .lampu-nyala {
+  animation: lampu-nyala 500ms ease-out both;
+}
+
+/* Tanpa JavaScript tidak ada yang memasang data-settled: langsung ke keadaan akhir. */
+@media (scripting: none) {
+  .senja-turun:not([data-settled]),
+  .senja-turun:not([data-settled]) ~ .cahaya-lampu,
+  .senja-turun:not([data-settled]) ~ * .lampu-nyala {
+    opacity: 1;
+  }
+
+  .senja-turun ~ .tabir-sore {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .senja-turun[data-settled],
+  .senja-turun[data-settled] ~ .cahaya-lampu,
+  .senja-turun[data-settled] ~ * .lampu-nyala,
   .rise-in,
   .hero-settle,
   .hero-enter,
   .hero-image-settle[data-settled] {
     animation: none;
+  }
+
+  .senja-turun[data-settled] ~ .tabir-sore {
+    animation: none;
+    opacity: 0;
   }
 
   /* Judulnya langsung tampil utuh: animasinya dimatikan sekaligus titik
@@ -352,6 +422,15 @@ html:not(.icons-ready) .material-symbols-outlined {
   .shimmer-button::after {
     animation: none;
     display: none;
+  }
+}
+
+/* Selama form pesan antar terbuka di layar sempit, tombol WhatsApp melayang menimpa tombol
+   kirim dan tombol tambah-kurang di tepi kanan panel. Di layar yang lebih lebar kolom /hubungi
+   tidak sampai ke pojok itu, jadi tombolnya dibiarkan. */
+@media (max-width: 800px) {
+  body:has(#pesan-antar details[open]) .wa-melayang {
+    visibility: hidden;
   }
 }
 

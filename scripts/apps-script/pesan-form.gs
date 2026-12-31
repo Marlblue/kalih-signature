@@ -1,11 +1,12 @@
 /**
- * Backend bersama untuk empat form yang tidak punya Sheet sendiri:
+ * Backend bersama untuk lima form yang tidak punya Sheet sendiri:
  *   - components/ContactFormSection.tsx  (/contact-us)      -> tab "Kontak"
  *   - components/EventInquiryForm.tsx    (/event)           -> tab "Event"
+ *   - components/PesanAntarForm.tsx      (/hubungi)         -> tab "Pesan Antar"
  *   - components/CollaborationForm.tsx   (homepage)         -> tab "Kolaborasi Homepage"
  *   - components/ArtikelNewsletter.tsx   (halaman artikel)  -> tab "Newsletter"
  *
- * Ketiga form pertama tetap mengarahkan pengunjung ke WhatsApp; script ini yang
+ * Keempat form pertama tetap mengarahkan pengunjung ke WhatsApp; script ini yang
  * memastikan isiannya tersimpan walaupun chat WhatsApp-nya tidak jadi dikirim.
  * Permintaan datang dari route handler app/api/pesan/route.ts, bukan langsung
  * dari browser.
@@ -380,6 +381,16 @@ const FORM_TYPES = {
       { key: "details", label: "Detail" },
     ],
   },
+  "pesan-antar": {
+    sheetName: "Pesan Antar",
+    subject: "Pesanan antar baru",
+    fields: [
+      { key: "name", label: "Nama" },
+      { key: "phone", label: "No. WhatsApp" },
+      { key: "address", label: "Alamat Antar" },
+      { key: "order", label: "Pesanan" },
+    ],
+  },
   kolaborasi: {
     sheetName: "Kolaborasi Homepage",
     subject: "Pengajuan kolaborasi baru",
@@ -478,5 +489,5 @@ function kirimRekapHarian() {
   const sheets = Object.keys(FORM_TYPES).map(function (key) {
     return { sheetName: FORM_TYPES[key].sheetName, label: FORM_TYPES[key].sheetName };
   });
-  return sendDailyRecap("form kontak, event, kolaborasi homepage, dan newsletter", sheets);
+  return sendDailyRecap("form kontak, event, pesan antar, kolaborasi homepage, dan newsletter", sheets);
 }

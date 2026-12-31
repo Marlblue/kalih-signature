@@ -41,7 +41,8 @@ components/           Komponen halaman; components/ui berisi bagian yang dipakai
 lib/constants.ts      Nomor WhatsApp, alamat, jam buka, tautan sosial media
 lib/forms/            Validasi, rate limit, honeypot, dan pengiriman ke Apps Script
 lib/sanity/           Client, query GROQ, dan helper gambar Sanity
-sanity/schemaTypes/   Skema dokumen Sanity (artikel)
+lib/musim.ts          Tanggal tampilan Ramadhan dan Lebaran
+sanity/schemaTypes/   Skema dokumen Sanity (artikel, flyer promo)
 scripts/apps-script/  Isi Google Apps Script per form — bukan kode yang ikut di-build
 ```
 
@@ -103,9 +104,33 @@ Gambar cuma perlu dipulihkan kalau project Sanity-nya sendiri hilang. Berkas di
 
 Backup manual dari laptop: `node scripts/backup-sanity.mjs [folder] [--gambar]`.
 
+## Flyer promo, Ramadhan, dan Lebaran
+
+**Flyer promo** di `/hubungi` diisi lewat Studio (dokumen "Flyer Promo"). Tampil dan hilang
+sendiri menurut Mulai Tampil dan Hari Terakhir (WIB), paling banyak enam sekaligus. Supaya
+flyer yang baru dipublish langsung muncul, filter webhook Sanity harus
+`_type in ["article", "promo"]`. Tanpa itu flyer tetap muncul, tapi menunggu revalidate
+halaman.
+
+**Lebaran**: hero beranda dan kepala `/hubungi` berganti jadi meja penuh hidangan Kalih selama
+rentang tanggal di `lib/musim.ts`, tanpa deploy. Tambahkan satu baris di sana setiap tahun
+setelah SKB libur nasional terbit. Env `TEMA_LEBARAN` bisa memaksanya `nyala` atau `mati`.
+Meja dan piringnya dipotong dari foto dan poster menu Kalih oleh `scripts/lebaran-meja.py`,
+susunannya ada di `components/lebaran/`. Kalau menunya berganti, sesuaikan juga piringnya.
+
+**Ramadhan**: halaman `/ramadhan` sudah bisa dibuka lewat alamatnya, tapi belum ditautkan,
+tidak masuk sitemap, dan `noindex` selama `RAMADHAN_TAYANG` di `lib/ramadhan.ts` masih
+`false`. Sebelum diubah ke `true`, isi dulu menu serta isi dan harga paketnya dari klien.
+Foto magribnya diolah dari foto sore oleh `scripts/ramadhan-magrib.py`, dan foto hidangannya
+dipotong dari poster menu oleh `scripts/ramadhan-menu.py`.
+
+**Pesan antar** di `/hubungi`: `PESAN_LANGSUNG_TAYANG` di `lib/pesan-antar.ts` menyembunyikan
+jalur pesan langsung dan menyisakan GoFood. Saran nama menunya juga di berkas itu; sesuaikan
+setiap kali poster menu diganti (`pnpm test` gagal kalau ada nama yang sudah tidak tercantum).
+
 ## Form
 
-Tujuh form di situs ini semuanya mengirim ke route handler di `app/api`, lalu
+Delapan form di situs ini semuanya mengirim ke route handler di `app/api`, lalu
 route handler itu yang meneruskan ke Google Apps Script dari sisi server.
 Browser tidak pernah memanggil URL Apps Script langsung — dengan begitu URL-nya
 tidak ikut ter-bundle ke JavaScript client dan status pengirimannya benar-benar
@@ -116,7 +141,7 @@ bisa diperiksa (dari browser, `mode: "no-cors"` selalu terlihat berhasil).
 | Kolaborasi KOL (`/hubungi/kolaborasi`)      | `/api/kolaborasi`    | `collaboration-form.gs`    |
 | Kolaborasi komunitas (`/hubungi/komunitas`) | `/api/komunitas`     | `community-form.gs`        |
 | Vendor partner (`/vendor`)                  | `/api/vendor`        | `vendor-form.gs`           |
-| Kontak, event, kolaborasi homepage, newsletter | `/api/pesan`      | `pesan-form.gs` (satu Sheet, tab per form) |
+| Kontak, event, pesan antar, kolaborasi homepage, newsletter | `/api/pesan`      | `pesan-form.gs` (satu Sheet, tab per form) |
 
 Tiap route menegakkan ulang aturan isian di server (`lib/forms/validate.ts`),
 menyaring bot lewat honeypot, membatasi lima pengiriman per 10 menit per IP, dan
@@ -127,13 +152,14 @@ tersembunyi yang mem-POST ke endpoint ini memakai browser pengunjung. Yang
 dibandingkan adalah host pada header `Origin` dengan host situs ini sendiri
 (lewat `X-Forwarded-Host`), bukan dengan `NEXT_PUBLIC_SITE_URL`, supaya ikut
 benar di localhost dan kalau domainnya berganti.
-Form kontak, inquiry event, dan kolaborasi di homepage tetap membuka WhatsApp
+Reservasi di `/ramadhan` menumpang jenis form event, jadi masuk tab Event.
+Form kontak, inquiry event, pesan antar, dan kolaborasi di homepage tetap membuka WhatsApp
 setelah dikirim — isiannya disimpan lebih dulu supaya calon tamu tidak hilang
 kalau chat WhatsApp-nya batal dikirim atau popup-nya diblokir browser.
 
 Setelah tersimpan, pengunjung dipindahkan ke `/terima-kasih/<form>` (isinya di
 `lib/forms/thank-you.ts`, slug-nya sama dengan `form_type` di GTM). Satu
-pengecualian: ketiga form WhatsApp tetap di tempat kalau penyimpanannya
+pengecualian: keempat form WhatsApp tetap di tempat kalau penyimpanannya
 gagal atau popup-nya diblokir, karena tombol "Buka WhatsApp" di sana satu-satunya
 jalan pesannya sampai.
 
@@ -171,8 +197,8 @@ project Apps Script baru:**
    - [ ] Sheet kolaborasi KOL (`collaboration-form.gs`)
    - [ ] Sheet komunitas (`community-form.gs`)
    - [ ] Sheet vendor partner (`vendor-form.gs`)
-   - [ ] Sheet pesan (`pesan-form.gs`: kontak, event, kolaborasi homepage,
-     newsletter)
+   - [ ] Sheet pesan (`pesan-form.gs`: kontak, event, pesan antar, kolaborasi
+     homepage, newsletter)
 3. Kirim satu kiriman uji ke tiap form di tabel atas, lalu hapus barisnya dari
    Sheet. Script Property dibaca tiap permintaan, jadi tidak perlu deploy ulang
    Apps Script.
@@ -312,7 +338,7 @@ Di produksi, env dirawat di dua tempat, sama seperti nawwaf_friends dan sdbi:
 | Env | Tempat | Kapan dibaca |
 | --- | ------ | ------------ |
 | `NEXT_PUBLIC_*` | GitHub > Settings > Secrets and variables > Actions > **Variables** | Saat build di runner |
-| URL Apps Script, `FORMS_SHARED_SECRET`, `OPS_ALERT_WEBHOOK_URL`, `SANITY_REVALIDATE_SECRET` | cPanel > Setup Node.js App > Environment variables | Saat app start (klik Restart setelah mengubah) |
+| URL Apps Script, `FORMS_SHARED_SECRET`, `OPS_ALERT_WEBHOOK_URL`, `SANITY_REVALIDATE_SECRET`, `TEMA_LEBARAN` | cPanel > Setup Node.js App > Environment variables | Saat app start (klik Restart setelah mengubah) |
 
 `OPS_ALERT_WEBHOOK_URL` juga disalin ke secret GitHub dengan nama yang sama,
 karena kabar deploy dan cek situs berjalan di GitHub Actions yang tidak bisa

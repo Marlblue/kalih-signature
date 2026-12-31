@@ -35,6 +35,7 @@ const FORM_NAMES: Record<string, string> = {
   vendor: "Pendaftaran vendor partner (/vendor)",
   "pesan:kontak": "Pesan kontak (/contact-us)",
   "pesan:event": "Inquiry event (/event)",
+  "pesan:pesan-antar": "Pesan antar (/hubungi)",
   "pesan:kolaborasi": "Kolaborasi dari homepage",
   "pesan:newsletter": "Pendaftar newsletter",
 };

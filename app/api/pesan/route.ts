@@ -4,7 +4,9 @@ import { handleParsedForm, jsonError, readFormSubmission } from "@/lib/forms/han
 import type { ThankYouForm } from "@/lib/forms/thank-you";
 import {
   EMAIL_PATTERN,
+  NAME_PATTERN,
   PHONE_FREE_PATTERN,
+  PHONE_ID_PATTERN,
   normalizeIdPhone,
   type FieldRules,
   type Rule,
@@ -12,7 +14,8 @@ import {
 
 /**
  * Satu endpoint untuk form-form yang ujungnya tetap percakapan WhatsApp —
- * kontak (/contact-us), inquiry event (/event), kolaborasi di homepage — plus
+ * kontak (/contact-us), inquiry event (/event), reservasi buka bersama (/ramadhan, menumpang
+ * "event"), pesan antar (/hubungi), kolaborasi di homepage — plus
  * pendaftaran newsletter di halaman artikel.
  *
  * Sebelumnya keempatnya tidak menyimpan apa pun: tiga yang pertama hanya
@@ -48,6 +51,13 @@ const RULES_BY_FORM_TYPE: Record<string, FieldRules> = {
     date: { required: true, maxLength: 10, pattern: /^\d{4}-\d{2}-\d{2}$/, check: isNotPastDate },
     details: MESSAGE,
   },
+  // Form di /hubungi memakai NameField dan PhoneField, jadi aturannya ikut yang ketat.
+  "pesan-antar": {
+    name: { ...NAME, pattern: NAME_PATTERN },
+    phone: { required: true, pattern: PHONE_ID_PATTERN },
+    address: { required: true, minLength: 10, maxLength: 300 },
+    order: { required: true, minLength: 5, maxLength: 1000 },
+  },
   kolaborasi: {
     name: NAME,
     email: { required: true, maxLength: 120, pattern: EMAIL_PATTERN },
@@ -68,6 +78,7 @@ const RULES_BY_FORM_TYPE: Record<string, FieldRules> = {
 const THANK_YOU_BY_FORM_TYPE: Record<string, ThankYouForm> = {
   kontak: "kontak",
   event: "event",
+  "pesan-antar": "pesan-antar",
   kolaborasi: "kolaborasi-homepage",
   newsletter: "newsletter",
 };

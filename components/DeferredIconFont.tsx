@@ -5,6 +5,7 @@ import InlineScript from "@/components/ui/InlineScript";
 // yang tidak ada di sini (atau salah ketik) tidak error, ikonnya cuma tidak pernah muncul.
 // Dijaga urut abjad supaya nama kembar langsung kelihatan.
 const ICON_NAMES = [
+  "add",
   "arrow_back",
   "arrow_forward",
   "arrow_forward_ios",
@@ -14,6 +15,7 @@ const ICON_NAMES = [
   "check_circle",
   "child_care",
   "close",
+  "delivery_dining",
   "directions",
   "expand_more",
   "family_restroom",
@@ -25,6 +27,7 @@ const ICON_NAMES = [
   "menu",
   "park",
   "person",
+  "remove",
   "schedule",
   "search",
   "star",

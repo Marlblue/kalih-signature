@@ -51,7 +51,10 @@ export default function RootLayout({
     // Jangan tulis <link rel="icon"> sendiri: Next memasangnya dari berkas ikon di app/
     // lengkap dengan hash isi di URL-nya. Tanpa hash, ikon yang diganti tidak pernah sampai
     // ke pengunjung lama karena .png dikirim `immutable` setahun (next.config.ts).
-    <html lang="id" data-scroll-behavior="smooth" className={`${hankenGrotesk.variable} ${inter.variable} scroll-smooth h-full`}>
+    //
+    // suppressHydrationWarning: skrip DeferredIconFont memasang kelas "icons-ready" di <html>,
+    // dan kalau font ikonnya datang dari cache itu terjadi sebelum hidrasi.
+    <html suppressHydrationWarning lang="id" data-scroll-behavior="smooth" className={`${hankenGrotesk.variable} ${inter.variable} scroll-smooth h-full`}>
       <body className="min-h-full flex flex-col bg-background text-on-surface font-body antialiased selection:bg-primary selection:text-white">
         {children}
       </body>

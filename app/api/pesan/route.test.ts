@@ -193,7 +193,7 @@ describe("POST /api/pesan, isi yang diteruskan", () => {
  * Yang paling mudah rusak adalah pemetaan formType ke slug halaman: keduanya
  * daftar terpisah di route.ts, dan formType baru yang cuma ditambahkan di
  * RULES_BY_FORM_TYPE akan tersimpan dengan benar tapi pengirimnya dilempar
- * balik ke form. Jadi keempat formType diuji satu per satu, bukan cuma kontak.
+ * balik ke form. Jadi semua formType diuji satu per satu, bukan cuma kontak.
  */
 describe("POST /api/pesan, cookie halaman terima kasih", () => {
   const realFetch = globalThis.fetch;
@@ -230,6 +230,17 @@ describe("POST /api/pesan, cookie halaman terima kasih", () => {
         details: "Perayaan ulang tahun untuk dua puluh orang di rooftop.",
       }),
       "/terima-kasih/event",
+    ],
+    [
+      "pesan-antar",
+      formOf({
+        formType: "pesan-antar",
+        name: "Rina Prasetya",
+        phone: "+6281234567890",
+        address: "Jl. Contoh No. 1, Kramat, Tegal",
+        order: "2 Thai Tea, 1 Churros",
+      }),
+      "/terima-kasih/pesan-antar",
     ],
     [
       "kolaborasi",
