@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { getArticleSitemapEntries } from "@/lib/sanity/queries";
 import { SITE_URL } from "@/lib/constants";
+import { ramadhanBerikutnya } from "@/lib/musim";
+import { RAMADHAN_TAYANG } from "@/lib/ramadhan";
 
 /**
  * Tanpa ini sitemap-nya di-generate sekali saat build lalu tidak pernah
@@ -30,6 +32,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Tidak ditautkan dari halaman mana pun (lihat app/(site)/vendor/page.tsx),
     // jadi entri ini satu-satunya cara mesin pencari menemukannya.
     "/vendor",
+    ...(RAMADHAN_TAYANG && ramadhanBerikutnya() ? ["/ramadhan"] : []),
   ].map((path) => ({
     url: `${SITE_URL}${path}`,
   }));

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import dynamic from "next/dynamic";
 import Hero from "@/components/Hero";
+import HeroLebaran from "@/components/lebaran/HeroLebaran";
 import IntentGrid from "@/components/IntentGrid";
 import Facilities from "@/components/Facilities";
 import FamilyFocus from "@/components/FamilyFocus";
@@ -9,6 +10,7 @@ import MenuShowcase from "@/components/MenuShowcase";
 import Testimonials from "@/components/Testimonials";
 import Articles from "@/components/Articles";
 import LocationContact from "@/components/LocationContact";
+import { lebaranAktif } from "@/lib/musim";
 
 /**
  * Yang dibungkus dynamic() hanya section yang berupa client component —
@@ -33,9 +35,10 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
+  const lebaran = lebaranAktif();
   return (
     <>
-      <Hero />
+      {lebaran ? <HeroLebaran musim={lebaran} /> : <Hero />}
       <IntentGrid />
       <Facilities />
       <FamilyFocus />

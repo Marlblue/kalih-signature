@@ -15,6 +15,7 @@
 export type LeadForm =
   | "kontak"
   | "event"
+  | "pesan-antar"
   | "kolaborasi-homepage"
   | "newsletter"
   | "kolaborasi-kol"

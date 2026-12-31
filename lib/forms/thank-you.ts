@@ -41,6 +41,11 @@ export const THANK_YOU_CONTENT: Record<ThankYouForm, ThankYouContent> = {
     message:
       "Permintaan event Anda sudah kami terima. Tim Kalih Signature akan segera menghubungi Anda.",
   },
+  "pesan-antar": {
+    formHref: "/hubungi#pesan-antar",
+    message:
+      "Pesanan Anda sudah kami catat. Admin akan mengonfirmasi total, ongkir, dan waktu antar lewat WhatsApp.",
+  },
   "kolaborasi-homepage": {
     formHref: "/#collaboration",
     message:

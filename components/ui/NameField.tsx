@@ -1,5 +1,5 @@
 import { NAME_PATTERN } from "@/lib/forms/validate";
-import { UNDERLINE_INPUT, UNDERLINE_LABEL } from "./formStyles";
+import { BOXED_INPUT, BOXED_LABEL, FIELD_ERROR, NIGHT_INPUT, NIGHT_LABEL, UNDERLINE_INPUT, UNDERLINE_LABEL } from "./formStyles";
 
 /**
  * NAME_PATTERN server, diturunkan dari sumbernya supaya browser dan server tidak bisa
@@ -19,6 +19,13 @@ type Props = {
   name: string;
   label: string;
   placeholder: string;
+  /** Isian berkotak untuk form di dalam panel; bawaannya bergaris bawah. */
+  boxed?: boolean;
+  /** Isian berlatar gelap, untuk halaman bersuasana malam. */
+  malam?: boolean;
+  /** Pesan galat di bawah isian, untuk form yang mematikan gelembung bawaan browser. */
+  error?: string;
+  autoComplete?: string;
 };
 
 /**
@@ -26,10 +33,10 @@ type Props = {
  * dengan aturan server. Selalu wajib: kalau suatu saat ada yang opsional, ubah bersama
  * aturan server-nya, bukan lewat prop di sini.
  */
-export default function NameField({ id, name, label, placeholder }: Props) {
+export default function NameField({ id, name, label, placeholder, boxed = false, malam = false, error, autoComplete }: Props) {
   return (
     <div>
-      <label htmlFor={id} className={UNDERLINE_LABEL}>
+      <label htmlFor={id} className={malam ? NIGHT_LABEL : boxed ? BOXED_LABEL : UNDERLINE_LABEL}>
         {label}
       </label>
       <input
@@ -42,8 +49,16 @@ export default function NameField({ id, name, label, placeholder }: Props) {
         pattern={ATTR_PATTERN}
         title="Masukkan nama lengkap yang valid (minimal 3 huruf)"
         placeholder={placeholder}
-        className={UNDERLINE_INPUT}
+        autoComplete={autoComplete}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-galat` : undefined}
+        className={malam ? NIGHT_INPUT : boxed ? BOXED_INPUT : UNDERLINE_INPUT}
       />
+      {error && (
+        <p id={`${id}-galat`} className={FIELD_ERROR}>
+          {error}
+        </p>
+      )}
     </div>
   );
 }

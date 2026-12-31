@@ -24,22 +24,34 @@ type HeroImageProps = {
   sizes: string;
   /** Hanya untuk gambar yang jadi kandidat LCP di layar pertama. */
   fetchPriority?: "high";
+  /** Gambar yang bukan LCP: tetap langsung diambil, tapi tanpa preload dan sesudah yang lain. */
+  susulan?: boolean;
+  /** Kelas animasi yang menunggu data-settled, kalau bukan gerakan mengendap yang biasa. */
+  animasi?: string;
 };
 
-export default function HeroImage({ src, alt, sizes, fetchPriority }: HeroImageProps) {
+export default function HeroImage({
+  src,
+  alt,
+  sizes,
+  fetchPriority,
+  susulan = false,
+  animasi = "hero-image-settle",
+}: HeroImageProps) {
   return (
     <>
       <Image
         src={src}
         alt={alt}
         fill
-        priority
-        fetchPriority={fetchPriority}
+        priority={!susulan}
+        loading={susulan ? "eager" : undefined}
+        fetchPriority={susulan ? "low" : fetchPriority}
         sizes={sizes}
         // Sampul artikel dari Sanity dipotong CDN Sanity (lihat lib/sanity/loader.ts);
         // gambar lokal tetap lewat optimizer Next.
         loader={src.startsWith("https://cdn.sanity.io/") ? sanityLoader : undefined}
-        className="object-cover hero-image-settle"
+        className={`object-cover ${animasi}`}
         onLoad={(event) => event.currentTarget.setAttribute("data-settled", "")}
         // Skrip di bawah memasang data-settled sebelum hidrasi kalau gambarnya
         // datang dari cache, dan React menganggap atribut yang tidak ia render
