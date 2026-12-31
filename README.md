@@ -79,7 +79,7 @@ dengan dua artikel bertanda, yang kedua hilang sama sekali dari daftar.
 `.github/workflows/sanity-backup.yml` menyalin semua dokumen yang sudah dipublish (artikel
 dan metadata gambar) ke `production.ndjson` setiap hari jam 03.30 WIB, disimpan 90 hari.
 Berkas gambarnya ikut setiap tanggal 1 dan disimpan 35 hari. Draft di Studio tidak ikut.
-Tanpa token, karena dataset-nya publik. Kalau gagal, grup Telegram dikabari.
+Tanpa token, karena dataset-nya publik. Kalau gagal, workflow-nya merah dan GitHub mengirim email.
 
 Memulihkan artikel yang terhapus atau tertimpa:
 
@@ -246,8 +246,6 @@ butuh detail membuka Sheet.
 | Lead baru (jenis form + sumber kampanye), paling banyak 30 per jam | `lib/ops-alert.ts` | env cPanel + Restart |
 | Form gagal menyimpan / email notifikasi gagal, sekali per jam per masalah | `lib/forms/handler.ts` | env cPanel + Restart |
 | Header IP proxy hilang atau lonjakan submit | `lib/forms/rate-limit.ts` | env cPanel + Restart |
-| Deploy berhasil, gagal, atau dibatalkan | `.github/workflows/deploy.yml` | secret GitHub `OPS_ALERT_WEBHOOK_URL` |
-| Situs tidak membalas HTTP 200 (dicek tiap 15 menit), link atau gambar rusak (Senin), domain hampir habis (Senin) | `Marlblue/website-ops`, `.github/workflows/` | secret `OPS_ALERT_WEBHOOK_URL` di repo website-ops |
 | Rekap jumlah lead kemarin, jam 08.00 WIB | `scripts/apps-script/*.gs` | lihat di bawah |
 
 `next dev` sengaja tidak mengirim apa pun, walaupun `.env.local` di laptop berisi
@@ -263,12 +261,8 @@ Sheet), jadi perlu dipasang manual di keempatnya:
    yang diminta (memanggil URL luar dan mengatur trigger). Aman dijalankan ulang.
 4. Untuk mencoba tanpa menunggu besok pagi, jalankan `kirimRekapHarian`.
 
-Ketiga pemeriksaan itu dulu jalan di repo ini (`uptime.yml`, `cek-link.yml`,
-`domain.yml`) dan dipindah ke website-ops pada 30 November 2026, waktu repo ini masih
-private: setiap run memakan jatah menit Actions akun, dibulatkan ke 1 menit walau cuma
-jalan 10 detik, dan jatah gratis 2.000 menit habis bulan itu sampai deploy ikut berhenti.
-Sekarang repo ini publik juga, tapi pemeriksaan semua situs klien tetap dikumpulkan di
-website-ops supaya klien baru cukup ditambah satu job di sana.
+Situs mati dipantau UptimeRobot, dan deploy atau backup yang gagal dikabarkan GitHub lewat
+email. Link rusak dan masa berlaku domain tidak dipantau otomatis.
 
 ## Repo publik
 
@@ -314,9 +308,7 @@ Di produksi, env dirawat di dua tempat, sama seperti nawwaf_friends dan sdbi:
 | `NEXT_PUBLIC_*` | GitHub > Settings > Secrets and variables > Actions > **Variables** | Saat build di runner |
 | URL Apps Script, `FORMS_SHARED_SECRET`, `OPS_ALERT_WEBHOOK_URL`, `SANITY_REVALIDATE_SECRET` | cPanel > Setup Node.js App > Environment variables | Saat app start (klik Restart setelah mengubah) |
 
-`OPS_ALERT_WEBHOOK_URL` juga disalin ke secret GitHub dengan nama yang sama,
-karena kabar deploy dan cek situs berjalan di GitHub Actions yang tidak bisa
-membaca env cPanel. Tidak ada `.env.local` yang ikut ter-deploy.
+Tidak ada `.env.local` yang ikut ter-deploy.
 
 ## Deploy
 
@@ -325,7 +317,7 @@ kirim hasil `standalone` lewat SSH ke DomaiNesia, lalu restart aplikasi dengan
 `touch tmp/restart.txt` (Passenger). Secret yang dibutuhkan:
 `SSH_HOST`, `SSH_PORT`, `SSH_USERNAME`, `SSH_PRIVATE_KEY`, dan
 `SSH_PASSPHRASE` (boleh kosong kalau key-nya tanpa passphrase). Opsional:
-`OPS_ALERT_WEBHOOK_URL` (kabar deploy) dan `HEALTHCHECK_URL` kalau alamat yang dicek setelah restart bukan
+`HEALTHCHECK_URL` kalau alamat yang dicek setelah restart bukan
 `https://kalihcoffee.com/`.
 
 Build baru dibongkar ke `.next/standalone.incoming` dulu, baru ditukar dengan
